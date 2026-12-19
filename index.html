@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#f7f8fa" />
-  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#08090b" />
+  <meta name="color-scheme" content="dark" />
   <meta name="description" content="Explore Tupper's self-referential formula with an exact BigInt decoder, bitmap studio, and exhibition presentation mode." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="TupperLabs — Explore the self-referential formula" />
@@ -12,12 +12,13 @@
   <title>TupperLabs — Explore the self-referential formula</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles-theme.css" />
 </head>
 <body>
   <header class="topbar" id="top">
     <a class="brand" href="#top" aria-label="TupperLabs home"><span class="brand-mark">T</span><span>TUPPER <b>LABS</b></span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#explorer">Explorer</a><a href="#studio">Pixel Studio</a><a href="#mathematics">The mathematics</a>
+      <a href="#interactive-graph">Live graph</a><a href="#studio">Pixel Studio</a><a href="#mathematics">The mathematics</a>
     </nav>
     <button class="button button-dark nav-present" id="open-presentation">◉ <span>Present</span></button>
   </header>
@@ -28,7 +29,7 @@
         <div class="eyebrow"><span class="status-dot"></span> AN INTERACTIVE MATHEMATICAL INSTRUMENT</div>
         <h1>A formula that<br>draws <em>itself.</em></h1>
         <p class="hero-lede">Explore the curious equation that can describe every 106 × 17 monochrome bitmap—including a picture of its own formula.</p>
-        <div class="hero-actions"><a class="button button-dark" href="#explorer">Explore the formula <span>↘</span></a><a class="text-link" href="#mathematics">How it works <span>→</span></a></div>
+        <div class="hero-actions"><a class="button button-dark" href="#interactive-graph">View live graph <span>↘</span></a><a class="text-link" href="#mathematics">How it works <span>→</span></a></div>
         <div class="hero-meta"><span><i>106 × 17</i> PIXEL FIELD</span><span><i>1,802</i> BINARY POSITIONS</span><span><i>∞</i> POSSIBLE IMAGES</span></div>
       </div>
       <div class="hero-visual" aria-label="Illustration of the Tupper formula as a pixel bitmap">
@@ -58,15 +59,15 @@
           <div class="example-banner"><div class="example-icon">✳</div><div><strong>The self-referential example</strong><span>Verified 543-digit coordinate</span></div><button id="load-famous" class="button button-outline">Load example</button></div>
           <div class="rule"></div>
           <div class="canvas-heading"><div><span class="card-label">DECODED BITMAP</span><span class="dimension">106 COLUMNS × 17 ROWS</span></div><div class="zoom-tools"><button data-zoom="-1" class="icon-button" aria-label="Zoom out">−</button><span id="zoom-readout">2×</span><button data-zoom="1" class="icon-button" aria-label="Zoom in">+</button></div></div>
-          <div class="bitmap-viewport" id="explorer-viewport"><canvas id="explorer-canvas" width="106" height="17" tabindex="0" aria-label="Decoded bitmap. Select pixels to inspect their bit positions."></canvas></div>
+          <div class="bitmap-viewport" id="explorer-viewport"><canvas id="explorer-canvas" width="106" height="17" tabindex="0" aria-label="Decoded bitmap. Click or tap a pixel, or use arrow keys to inspect its bit position."></canvas></div>
           <div class="canvas-footer"><span class="legend-dot"></span><span>1 / INK</span><span class="legend-empty"></span><span>0 / EMPTY</span><span class="spacer"></span><button class="small-action" id="download-explorer">↓ PNG</button></div>
           <div class="selected-pixel" id="selected-pixel"><span class="selection-marker">⌖</span><span>Select a pixel to inspect its binary position</span></div>
         </div>
-        <div class="instrument-card graph-card">
-          <div class="card-topline"><span>COORDINATE PLANE</span><span class="mono" id="graph-k-label">k = 0</span></div>
-          <div class="graph-wrap"><canvas id="graph-canvas" width="700" height="380" aria-label="Coordinate graph showing the selected Tupper evaluation region"></canvas></div>
+        <div class="instrument-card graph-card" id="interactive-graph" tabindex="-1">
+          <div class="card-topline"><span>LIVE TUPPER GRAPH · SELF-REFERENCE PRELOADED</span><span class="mono" id="graph-k-label">k = 0</span></div>
+          <div class="graph-wrap"><canvas id="graph-canvas" width="700" height="380" tabindex="0" aria-label="Interactive coordinate graph. Click or tap a pixel, or use the arrow keys, to inspect its formula bit."></canvas></div>
           <div class="graph-controls"><div><span class="axis-chip">x</span> columns <b>0 → 105</b></div><div><span class="axis-chip">y</span> selected band <b>k → k + 17</b></div><div class="graph-actions"><button class="small-action" id="graph-zoom-out" aria-label="Zoom out graph">−</button><button class="small-action" id="graph-zoom-in" aria-label="Zoom in graph">+</button><button class="small-action" id="graph-reset">Reset view</button></div></div>
-          <div class="graph-caption"><span class="graph-marker"></span>The highlighted strip is the exact 106 × 17 region evaluated below.</div>
+          <div class="graph-caption"><span class="graph-marker"></span>Self-referential picture preloaded · Zoom, then click or tap any pixel to inspect its bit in the bitmap below.</div>
         </div>
       </div>
       <div class="explorer-lower">
@@ -82,7 +83,7 @@
           <div class="instrument-card studio-card">
             <div class="card-topline"><span>PIXEL WORKSPACE</span><span class="mono" id="studio-state">READY TO DRAW</span></div>
             <div class="studio-tools"><div class="tool-group"><button class="tool-button active" id="ink-tool" aria-pressed="true"><span class="tool-icon">●</span> Draw</button><button class="tool-button" id="erase-tool" aria-pressed="false"><span class="tool-icon">◌</span> Erase</button><button class="tool-button" id="pan-tool" aria-pressed="false" aria-label="Pan and scroll the zoomed canvas"><span class="tool-icon">↔</span> Pan</button></div><div class="tool-group zoom-tools"><button class="icon-button" data-studio-zoom="-1" aria-label="Zoom out editor">−</button><span id="studio-zoom-readout">3×</span><button class="icon-button" data-studio-zoom="1" aria-label="Zoom in editor">+</button></div></div>
-            <div class="studio-viewport"><canvas id="studio-canvas" width="106" height="17" tabindex="0" aria-label="Pixel editor canvas. Click or drag to draw."></canvas></div>
+            <div class="studio-viewport"><canvas id="studio-canvas" width="106" height="17" tabindex="0" aria-label="Pixel editor canvas. Click or drag to draw; use arrow keys to move, then Enter or Space to draw a pixel."></canvas></div>
             <div class="canvas-footer studio-canvas-footer"><span class="legend-dot"></span><span>DRAWN</span><span class="legend-empty"></span><span>EMPTY</span><span class="spacer"></span><span class="mono" id="studio-pixel-count">0 INK PIXELS</span></div>
             <div class="studio-actions"><button class="small-action" id="undo-button" disabled>↶ Undo</button><button class="small-action" id="redo-button" disabled>↷ Redo</button><span class="spacer"></span><button class="small-action" id="clear-studio">Clear</button><button class="small-action" id="fill-studio">Fill</button><button class="small-action" id="invert-studio">Invert</button><button class="small-action" id="reset-studio">Reset</button></div>
             <div class="studio-help"><span>↖</span> Tap or drag to draw. Select Pan to swipe across the zoomed field.</div>

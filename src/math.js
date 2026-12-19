@@ -79,6 +79,7 @@ export function encodeBitmap(bitmap) {
 
 export function binaryGroups(kInput) {
   const k = typeof kInput === 'bigint' ? kInput : normalizeCoordinate(kInput);
+  if (k < 0n) throw new Error('Coordinates must be non-negative.');
   if (k % 17n !== 0n) return null;
   const n = (k / 17n) & ((1n << BigInt(PIXELS)) - 1n);
   const binary = n.toString(2).padStart(PIXELS, '0');
@@ -98,6 +99,7 @@ export function verifyFormulaBit(k, x, y) {
   const coordinate = typeof k === 'bigint' ? k : normalizeCoordinate(k);
   if (coordinate < 0n) throw new Error('Coordinates must be non-negative.');
   const yy = typeof y === 'bigint' ? y : normalizeCoordinate(y);
+  if (yy < 0n) throw new Error('Tupper lattice coordinates must be non-negative.');
   if (typeof x === 'number' && !Number.isSafeInteger(x)) throw new Error('x must be an exact integer.');
   const xx = BigInt(x);
   if (xx < 0n || xx >= 106n || yy < coordinate || yy >= coordinate + 17n) return false;
@@ -108,15 +110,20 @@ export function verifyFormulaBit(k, x, y) {
   return ((q >> index) & 1n) === 1n;
 }
 
-export function createPng(canvas, bitmap, scale = 4) {
+export function createPng(bitmap, scale = 4) {
+  if (!bitmap || bitmap.length !== PIXELS) throw new Error(`Bitmap must contain exactly ${PIXELS} pixels.`);
+  if (!Number.isSafeInteger(scale) || scale < 1 || scale > 64) throw new Error('PNG scale must be an integer between 1 and 64.');
+  for (let i = 0; i < PIXELS; i++) {
+    if (bitmap[i] !== 0 && bitmap[i] !== 1) throw new Error(`Pixel values must be exactly 0 or 1; invalid value at index ${i}.`);
+  }
   const exportCanvas = document.createElement('canvas');
   exportCanvas.width = WIDTH * scale;
   exportCanvas.height = HEIGHT * scale;
   const context = exportCanvas.getContext('2d');
   context.imageSmoothingEnabled = false;
-  context.fillStyle = '#ffffff';
+  context.fillStyle = '#0b0c0e';
   context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-  context.fillStyle = '#172f50';
+  context.fillStyle = '#f4f1e9';
   for (let row = 0; row < HEIGHT; row++) {
     for (let col = 0; col < WIDTH; col++) {
       if (bitmap[row * WIDTH + col]) context.fillRect(col * scale, row * scale, scale, scale);
@@ -126,7 +133,7 @@ export function createPng(canvas, bitmap, scale = 4) {
 }
 
 export function downloadBitmapPng(bitmap, name = 'tupper-bitmap.png') {
-  const canvas = createPng(null, bitmap, 6);
+  const canvas = createPng(bitmap, 6);
   const link = document.createElement('a');
   link.download = name;
   link.href = canvas.toDataURL('image/png');
@@ -134,8 +141,10 @@ export function downloadBitmapPng(bitmap, name = 'tupper-bitmap.png') {
 }
 
 export function coordinateLink(k, base = window.location.href) {
+  const coordinate = typeof k === 'bigint' ? k : normalizeCoordinate(k);
+  if (coordinate < 0n) throw new Error('Coordinates must be non-negative.');
   const url = new URL(base);
-  url.searchParams.set('k', k.toString());
+  url.searchParams.set('k', coordinate.toString());
   url.hash = 'explorer';
   return url.toString();
 }

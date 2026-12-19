@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WIDTH, HEIGHT, PIXELS, FAMOUS_K, normalizeCoordinate, evaluateTupperFormula, decodeCoordinate, encodeBitmap, binaryGroups, countInk, verifyFormulaBit, coordinateLink } from '../src/math.js';
+import { WIDTH, HEIGHT, PIXELS, FAMOUS_K, normalizeCoordinate, evaluateTupperFormula, decodeCoordinate, encodeBitmap, binaryGroups, countInk, verifyFormulaBit, coordinateLink, createPng } from '../src/math.js';
 
 const blank = () => new Uint8Array(PIXELS);
 function assertRoundTrip(bitmap, label) {
@@ -116,6 +116,11 @@ test('validation rejects malformed values and unsafe Number coordinates clearly'
   assert.throws(() => encodeBitmap(new Uint8Array(PIXELS - 1)), /exactly 1802/);
   const invalidPixel = blank(); invalidPixel[100] = 2;
   assert.throws(() => encodeBitmap(invalidPixel), /exactly 0 or 1/);
+  assert.throws(() => binaryGroups(-17n), /non-negative/);
+  assert.throws(() => verifyFormulaBit(0n, 0, -1n), /non-negative/);
+  assert.throws(() => coordinateLink(-17n, 'https://lab.example/'), /non-negative/);
+  assert.throws(() => createPng(new Uint8Array(PIXELS - 1)), /exactly 1802/);
+  assert.throws(() => createPng(blank(), 0), /between 1 and 64/);
 });
 
 test('the canonical floored-modulo formula agrees with every decoded pixel', () => {
@@ -133,6 +138,34 @@ test('the canonical floored-modulo formula agrees with every decoded pixel', () 
   // A useful guard against accidentally omitting floor(mod(...)): q/2^n = .75,
   // but its floored modulo is zero, so this pixel is not set.
   assert.equal(evaluateTupperFormula(0, 53n), false);
+});
+
+test('PNG export validates inputs and uses the matching dark UI palette', () => {
+  assert.throws(() => createPng(new Uint8Array(PIXELS), 65), /between 1 and 64/);
+  const invalidPixel = blank(); invalidPixel[17] = 3;
+  assert.throws(() => createPng(invalidPixel), /exactly 0 or 1/);
+
+  const previousDocument = globalThis.document;
+  const fills = [];
+  const context = {
+    imageSmoothingEnabled: true,
+    fillStyle: '',
+    fillRect(x, y, width, height) { fills.push({ color: this.fillStyle, x, y, width, height }); },
+  };
+  const canvas = { width: 0, height: 0, getContext: () => context };
+  globalThis.document = { createElement: (tag) => { assert.equal(tag, 'canvas'); return canvas; } };
+  try {
+    const bitmap = blank(); bitmap[0] = 1;
+    assert.equal(createPng(bitmap, 2), canvas);
+    assert.equal(canvas.width, WIDTH * 2);
+    assert.equal(canvas.height, HEIGHT * 2);
+    assert.equal(context.imageSmoothingEnabled, false);
+    assert.deepEqual(fills.map((fill) => fill.color), ['#0b0c0e', '#f4f1e9']);
+    assert.deepEqual(fills[1], { color: '#f4f1e9', x: 0, y: 0, width: 2, height: 2 });
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });
 
 test('literal formula evaluation supports coordinates not divisible by 17', () => {
