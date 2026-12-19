@@ -1,3 +1,4 @@
+import './site.js';
 import { FAMOUS_K, decodeCoordinate } from './math.js';
 const steps = [
   ['THE SELF-REFERENTIAL FORMULA', 'An equation that<br><em>draws itself.</em>', 'One inequality, evaluated across a grid, reveals a bitmap hidden in a very large integer.'],
