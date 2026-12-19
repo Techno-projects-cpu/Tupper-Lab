@@ -135,7 +135,15 @@ function setCoordinate(k) {
   state.k = k;
   state.bitmap = decodeCoordinate(k);
   state.selected = null;
-  $('coordinate-input').value = k.toString();
+  const coordinateText = k.toString();
+  const coordinateInput = $('coordinate-input');
+  if (coordinateText.length <= 64) {
+    coordinateInput.value = coordinateText;
+    coordinateInput.placeholder = '';
+  } else {
+    coordinateInput.value = '';
+    coordinateInput.placeholder = `k loaded (${coordinateText.length} digits); paste to replace`;
+  }
   renderExplorer();
 }
 
@@ -192,6 +200,7 @@ function applyBrush(index) {
 }
 const studioCanvas = $('studio-canvas');
 studioCanvas.addEventListener('pointerdown', (event) => {
+  if (state.tool === 'pan' || (event.pointerType === 'mouse' && event.button !== 0)) return;
   studioCanvas.setPointerCapture(event.pointerId); state.drawing = true;
   state.drawValue = state.tool === 'erase' ? 0 : 1 - state.studio[canvasIndex(studioCanvas, event)];
   saveUndo(); applyBrush(canvasIndex(studioCanvas, event));
@@ -201,7 +210,17 @@ function endDraw() { state.drawing = false; }
 studioCanvas.addEventListener('pointerup', endDraw); studioCanvas.addEventListener('pointercancel', endDraw); studioCanvas.addEventListener('lostpointercapture', endDraw);
 $('ink-tool').addEventListener('click', () => setTool('draw'));
 $('erase-tool').addEventListener('click', () => setTool('erase'));
-function setTool(tool) { state.tool = tool; $('ink-tool').classList.toggle('active', tool === 'draw'); $('erase-tool').classList.toggle('active', tool === 'erase'); $('ink-tool').setAttribute('aria-pressed', String(tool === 'draw')); $('erase-tool').setAttribute('aria-pressed', String(tool === 'erase')); }
+$('pan-tool').addEventListener('click', () => setTool('pan'));
+function setTool(tool) {
+  state.tool = tool;
+  const tools = [['draw', $('ink-tool')], ['erase', $('erase-tool')], ['pan', $('pan-tool')]];
+  for (const [name, button] of tools) {
+    button.classList.toggle('active', name === tool);
+    button.setAttribute('aria-pressed', String(name === tool));
+  }
+  studioCanvas.style.touchAction = tool === 'pan' ? 'pan-x' : 'none';
+  $('studio-state').textContent = tool === 'pan' ? 'PAN / SCROLL CANVAS' : tool === 'erase' ? 'ERASER ACTIVE' : 'DRAWING ACTIVE';
+}
 for (const button of document.querySelectorAll('[data-studio-zoom]')) button.addEventListener('click', () => { state.studioZoom = Math.max(1.2, Math.min(8, state.studioZoom + Number(button.dataset.studioZoom) * .5)); studioRender(); });
 $('undo-button').addEventListener('click', () => { if (!state.undo.length) return; state.redo.push(state.studio.slice()); state.studio = state.undo.pop(); studioRender(); });
 $('redo-button').addEventListener('click', () => { if (!state.redo.length) return; state.undo.push(state.studio.slice()); state.studio = state.redo.pop(); studioRender(); });
