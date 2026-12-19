@@ -1,3 +1,4 @@
+import './site.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
 const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: matchMedia('(max-width: 700px)').matches ? 2 : 3, tool: 'draw', drawing: false, saved: false, drawValue: 1, undo: [], redo: [], generated: null };

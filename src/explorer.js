@@ -1,3 +1,4 @@
+import './site.js';
 import { WIDTH, HEIGHT, PIXELS, FAMOUS_K, normalizeCoordinate, decodeCoordinate, binaryGroups, countInk, downloadBitmapPng } from './math.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,24 +10,47 @@ function paintBitmap(canvas, bitmap, selected = null) {
   ctx.putImageData(image, 0, 0);
   if (selected !== null) { ctx.strokeStyle = '#ff4d3d'; ctx.lineWidth = .16; ctx.strokeRect(selected % WIDTH + .08, Math.floor(selected / WIDTH) + .08, .84, .84); }
 }
+function graphGeometry(rect) {
+  const left = Math.max(42, Math.min(48, rect.width * .13));
+  const bandW = Math.max(1, Math.min(106 * Math.max(2, Math.min(6.2, 4.1 * state.graphZoom)), rect.width - left - 14));
+  const requestedCellY = Math.max(2, Math.min(8, 5 * state.graphZoom));
+  const cellY = Math.min(requestedCellY, Math.max(2, (rect.height - 76) / HEIGHT));
+  const top = Math.max(24, (rect.height - 34 - cellY * HEIGHT) / 2);
+  const bottom = top + cellY * HEIGHT;
+  return { left, top, bottom, bandW, cellX: bandW / WIDTH, cellY };
+}
 function drawGraph() {
   const canvas = $('graph-canvas'), rect = canvas.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
   const ratio = Math.min(devicePixelRatio || 1, 2), width = Math.round(rect.width * ratio), height = Math.round(rect.height * ratio);
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
   const ctx = canvas.getContext('2d'); ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height); ctx.fillStyle = '#0b0c0e'; ctx.fillRect(0, 0, rect.width, rect.height);
-  const sx = Math.max(2, Math.min(6.2, 4.1 * state.graphZoom)), sy = Math.max(2, Math.min(8, 5 * state.graphZoom));
-  const left = 48, baseY = rect.height - 38, top = baseY - sy * HEIGHT, bandW = Math.min(106 * sx, rect.width - left - 16), cellX = bandW / WIDTH;
-  ctx.strokeStyle = '#3a3f47'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, 18); ctx.lineTo(left, baseY); ctx.lineTo(rect.width - 16, baseY); ctx.stroke();
+  const { left, top, bottom, bandW, cellX, cellY } = graphGeometry(rect);
+  ctx.strokeStyle = '#3a3f47'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(left, top - 14); ctx.lineTo(left, bottom); ctx.lineTo(left + bandW, bottom); ctx.stroke();
   ctx.fillStyle = '#8b8e93'; ctx.font = '9px ui-monospace,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (const tick of [0, 17, 34, 51, 68, 85, 105]) { const x = left + tick * cellX; if (x > rect.width - 14) continue; ctx.strokeStyle = '#202328'; ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, baseY); ctx.stroke(); ctx.fillText(String(tick), x, baseY + 8); }
-  ctx.fillStyle = '#121418'; ctx.fillRect(left, top, bandW, sy * HEIGHT); ctx.strokeStyle = 'rgba(255,77,61,.55)'; ctx.strokeRect(left + .5, top + .5, bandW - 1, sy * HEIGHT - 1);
-  ctx.save(); ctx.beginPath(); ctx.rect(left, top, bandW, sy * HEIGHT); ctx.clip();
-  for (let row = 0; row < HEIGHT; row++) for (let col = 0; col < WIDTH; col++) if (state.bitmap[row * WIDTH + col]) { ctx.fillStyle = '#f4f1e9'; ctx.fillRect(left + col * cellX, top + (HEIGHT - 1 - row) * sy, cellX + .3, sy + .25); }
+  for (const tick of [0, 17, 34, 51, 68, 85, 105]) {
+    const x = left + (tick + .5) * cellX;
+    ctx.strokeStyle = '#25282d'; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+    ctx.fillStyle = '#8b8e93'; ctx.fillText(String(tick), x, bottom + 7);
+  }
+  ctx.fillStyle = '#121418'; ctx.fillRect(left, top, bandW, bottom - top); ctx.strokeStyle = 'rgba(255,77,61,.55)'; ctx.strokeRect(left + .5, top + .5, bandW - 1, bottom - top - 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(left, top, bandW, bottom - top); ctx.clip();
+  for (let row = 0; row < HEIGHT; row++) for (let col = 0; col < WIDTH; col++) if (state.bitmap[row * WIDTH + col]) {
+    ctx.fillStyle = '#f4f1e9';
+    // Stored row zero is the top row (y = k + 16) in both views; do not flip it.
+    ctx.fillRect(left + col * cellX, top + row * cellY, cellX + .3, cellY + .25);
+  }
   ctx.restore();
-  ctx.fillStyle = '#b7b8ba'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = '8px ui-monospace,monospace'; ctx.fillText('k + 17', left - 7, top + 5); ctx.fillText('k', left - 7, baseY - sy);
-  ctx.fillStyle = '#738496'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = 'italic 12px Georgia,serif'; ctx.fillText('y', 17, 18); ctx.fillText('x', rect.width - 22, baseY + 5);
-  if (state.selected !== null) { const col = state.selected % WIDTH, row = Math.floor(state.selected / WIDTH); ctx.strokeStyle = '#ff4d3d'; ctx.lineWidth = 1.5; ctx.strokeRect(left + col * cellX, top + (HEIGHT - 1 - row) * sy, cellX, sy); }
+  ctx.fillStyle = '#b7b8ba'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.font = '8px ui-monospace,monospace';
+  ctx.fillText('k + 17', left - 6, top); ctx.fillText('k', left - 6, bottom);
+  ctx.fillStyle = '#738496'; ctx.textBaseline = 'top'; ctx.font = 'italic 12px Georgia,serif';
+  ctx.textAlign = 'left'; ctx.fillText('y', left - 28, top - 19);
+  ctx.textAlign = 'right'; ctx.fillText('x', left + bandW, top - 19);
+  if (state.selected !== null) {
+    const col = state.selected % WIDTH, row = Math.floor(state.selected / WIDTH);
+    ctx.strokeStyle = '#ff4d3d'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(left + col * cellX, top + row * cellY, cellX, cellY);
+  }
 }
 function renderBinary() {
   const output = $('binary-output'), groups = binaryGroups(state.k);
@@ -66,7 +90,15 @@ $('copy-coordinate').addEventListener('click', () => copyText(String(state.k), '
 $('download-explorer').addEventListener('click', () => downloadBitmapPng(state.bitmap, 'tupper-explorer.png'));
 $('explorer-canvas').addEventListener('click', (event) => { const rect = event.currentTarget.getBoundingClientRect(); select(Math.floor((event.clientY - rect.top) * HEIGHT / rect.height) * WIDTH + Math.floor((event.clientX - rect.left) * WIDTH / rect.width)); });
 $('explorer-canvas').addEventListener('keydown', onKey); $('graph-canvas').addEventListener('keydown', onKey);
-$('graph-canvas').addEventListener('click', (event) => { const rect = event.currentTarget.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top, sx = Math.max(2, Math.min(6.2, 4.1 * state.graphZoom)), sy = Math.max(2, Math.min(8, 5 * state.graphZoom)), left = 48, baseY = rect.height - 38, top = baseY - sy * HEIGHT, bandW = Math.min(106 * sx, rect.width - left - 16); if (x < left || x >= left + bandW || y < top || y >= baseY) return; const col = Math.floor((x - left) / (bandW / WIDTH)), row = HEIGHT - 1 - Math.floor((y - top) / sy); select(row * WIDTH + col); });
+$('graph-canvas').addEventListener('click', (event) => {
+  const canvas = event.currentTarget, rect = canvas.getBoundingClientRect();
+  const x = event.clientX - rect.left, y = event.clientY - rect.top;
+  const { left, top, bottom, bandW, cellX, cellY } = graphGeometry(rect);
+  if (x < left || x >= left + bandW || y < top || y >= bottom) return;
+  const col = Math.min(WIDTH - 1, Math.floor((x - left) / cellX));
+  const row = Math.min(HEIGHT - 1, Math.floor((y - top) / cellY));
+  select(row * WIDTH + col);
+});
 for (const button of document.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => { state.zoom = Math.max(1, Math.min(4, state.zoom + Number(button.dataset.zoom) * .5)); render(); });
 $('graph-zoom-in').addEventListener('click', () => { state.graphZoom = Math.min(1.5, state.graphZoom + .15); drawGraph(); }); $('graph-zoom-out').addEventListener('click', () => { state.graphZoom = Math.max(.7, state.graphZoom - .15); drawGraph(); }); $('graph-reset').addEventListener('click', () => { state.graphZoom = 1; drawGraph(); });
 window.addEventListener('resize', drawGraph);
