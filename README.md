@@ -19,8 +19,8 @@ Deploy the repository root as a static site on Vercel (no build command and no o
 
 ## Features
 
-- **Formula Explorer:** exact non-negative integer input, direct formula evaluation of the 106 × 17 lattice window, a clickable bitmap, pixel-to-bit inspection, a finite coordinate-plane visualization, zoom, copy, PNG export, and grouped binary digits for aligned coordinates.
-- **Pixel Studio:** draw/erase by pointer or touch, zoom, clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback.
+- **Formula Explorer:** exact non-negative integer input, direct formula evaluation of the 106 × 17 lattice window, a clickable and keyboard-navigable graph/bitmap, pixel-to-bit inspection, zoom, copy, dark-theme PNG export, and grouped binary digits for aligned coordinates.
+- **Pixel Studio:** draw/erase by pointer, touch, or keyboard; zoom, clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
 - **Share links:** `?k=<integer>` loads a coordinate directly. No account or backend is needed.
 - **Offline app shell:** after a successful visit on HTTPS (or localhost), the service worker caches the local app files and serves the explorer offline. No external font or API requests are required.
 - **Presentation mode:** an eight-step, keyboard-friendly exhibition walkthrough, preloaded with the published self-referential example.

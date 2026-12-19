@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tupperlabs-static-v1';
-const APP_FILES = ['/', '/index.html', '/styles.css', '/src/main.js', '/src/math.js', '/favicon.svg', '/sw.js'];
+const CACHE_NAME = 'tupperlabs-static-v2';
+const APP_FILES = ['/', '/index.html', '/styles.css', '/styles-theme.css', '/src/main.js', '/src/math.js', '/favicon.svg', '/sw.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
