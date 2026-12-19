@@ -11,7 +11,7 @@ npm test
 npm run serve
 ```
 
-Then open `http://localhost:4173`. The app uses platform font stacks and local assets only; core decoding, encoding, and editing make no API calls. On HTTPS (or localhost), the service worker caches the app shell for offline revisits.
+Then open `http://localhost:4173`. The site is organized into dedicated pages: Overview (`/`), Formula Explorer (`/explore.html`), Pixel Studio (`/studio.html`), Mathematics (`/mathematics.html`), Projects (`/projects.html`), and Presentation (`/presentation.html`). The app uses platform font stacks and local assets only; core decoding, encoding, and editing make no API calls. On HTTPS (or localhost), the service worker caches all pages and local assets for offline revisits.
 
 ## Deploy
 
@@ -19,12 +19,12 @@ Deploy the repository root as a static site on Vercel (no build command and no o
 
 ## Features
 
-- **Formula Explorer:** exact non-negative integer input, direct formula evaluation of the 106 × 17 lattice window, a clickable and keyboard-navigable graph/bitmap, pixel-to-bit inspection, zoom, copy, dark-theme PNG export, and grouped binary digits for aligned coordinates.
-- **Pixel Studio:** draw/erase by pointer, touch, or keyboard; zoom, clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
-- **Share links:** `?k=<integer>` loads a coordinate directly. No account or backend is needed.
-- **Offline app shell:** after a successful visit on HTTPS (or localhost), the service worker caches the local app files and serves the explorer offline. No external font or API requests are required.
-- **Presentation mode:** an eight-step, keyboard-friendly exhibition walkthrough, preloaded with the published self-referential example.
-- **Mathematics and projects:** concise explanations, the bitmap's encoding convention, and links to ZeroVast and Vignan Vidyanikethan AI.
+- **Formula Explorer** (`/explore.html`): exact non-negative integer input, direct formula evaluation of the 106 × 17 lattice window, a clickable and keyboard-navigable graph/bitmap, pixel-to-bit inspection, zoom, copy, dark-theme PNG export, and grouped binary digits for aligned coordinates.
+- **Pixel Studio** (`/studio.html`): draw/erase by pointer, touch, or keyboard; zoom, clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
+- **Overview, Mathematics, and Projects** each have their own page with the section navigation kept consistent throughout the site.
+- **Share links:** `/explore.html?k=<integer>` loads a coordinate directly. No account or backend is needed.
+- **Offline app shell:** after a successful visit on HTTPS (or localhost), the service worker caches the local pages and assets. No external font or API requests are required.
+- **Presentation mode** (`/presentation.html`): an eight-step, keyboard-friendly exhibition walkthrough, preloaded with the published self-referential example.
 
 ## Mathematical convention
 

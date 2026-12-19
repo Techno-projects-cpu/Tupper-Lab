@@ -259,3 +259,77 @@ input,button,.instrument-card,.hero-visual,.project-card,.presentation-callout{m
  .graph-wrap{height:220px}
  .tool-button{padding:7px 8px;font-size:9px}
 }
+
+/* Multi-page information architecture */
+.main-nav a{white-space:nowrap;padding-block:8px;position:relative}
+.main-nav a.current{color:#f4f1e9}
+.main-nav a.current::after{content:'';position:absolute;height:2px;left:0;right:0;bottom:0;background:var(--red);border-radius:2px}
+.page-intro{padding-top:74px;padding-bottom:30px}
+.page-intro h1{font-size:clamp(42px,5.5vw,66px);line-height:1.04;letter-spacing:-.065em;margin:22px 0 16px;font-weight:600}
+.page-intro h1 em{font-style:normal;color:#c9d8ee}
+.page-intro>p{max-width:650px;color:#a1a3a6;line-height:1.8;font-size:15px;margin:0}
+.explorer-page-section,.studio-page-section{padding-top:22px;padding-bottom:90px}
+.explorer-page-section .explorer-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.explorer-page-section .graph-card{grid-column:1/-1;order:-1}
+.explorer-page-section .explorer-card{order:0}
+.explorer-page-section .explorer-lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.explorer-page-section .math-details h2{font-size:18px;line-height:1.4;margin:10px 0 16px}
+.explorer-page-section .math-details p{font-size:12px;line-height:1.8;color:#a1a3a6}
+.studio-page-section .studio-layout{grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr)}
+.studio-page-section .studio-viewport{height:330px}
+.studio-page-section .studio-viewport canvas{width:360px}
+.math-page-section{padding-top:20px;padding-bottom:70px}
+.projects-page-section{padding-top:20px;min-height:35vh}
+.home-pages{padding-top:82px;padding-bottom:94px}
+.page-link-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.page-link-card{position:relative;display:flex;flex-direction:column;min-height:242px;padding:25px;border:1px solid var(--hair);border-radius:19px;background:linear-gradient(160deg,#121418,#0f1114);transition:transform .2s,border-color .2s,background .2s;overflow:hidden}
+.page-link-card:hover{transform:translateY(-3px);border-color:#56616f;background:linear-gradient(160deg,#171a1f,#101215)}
+.page-link-feature{grid-column:span 2;min-height:265px}
+.page-link-index{font:9px var(--mono);letter-spacing:.14em;color:#8b8e93}
+.page-link-glyph{position:absolute;right:25px;top:22px;width:45px;height:45px;display:grid;place-items:center;border:1px solid var(--hair);border-radius:14px;background:#191c21;color:#d7d6d1;font:23px Georgia,serif}
+.page-link-card h3{font-size:22px;letter-spacing:-.04em;margin:30px 0 8px;color:#f4f1e9}
+.page-link-feature h3{font-size:28px}
+.page-link-card p{max-width:430px;margin:0;color:#a1a3a6;font-size:13px;line-height:1.8}
+.page-link-cta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:22px;color:#a9ccff;font-size:11px}
+.page-link-cta b{color:var(--red);font-size:17px;font-weight:400}
+.home-pixel-art{width:min(94%,530px);aspect-ratio:106/17;position:relative;background-color:#0b0c0e;background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);background-size:8px 8px;overflow:hidden}
+.home-pixel-art::before{content:'';position:absolute;inset:10% 12%;background:linear-gradient(90deg,transparent 0 5%,#f4f1e9 5% 8%,transparent 8% 17%,#f4f1e9 17% 20%,transparent 20% 24%,#f4f1e9 24% 30%,transparent 30% 38%,#f4f1e9 38% 42%,transparent 42% 51%,#f4f1e9 51% 58%,transparent 58% 65%,#f4f1e9 65% 69%,transparent 69% 77%,#f4f1e9 77% 84%,transparent 84% 91%,#f4f1e9 91% 95%,transparent 95%);opacity:.88;clip-path:polygon(0 0,100% 0,100% 18%,0 18%,0 28%,100% 28%,100% 46%,0 46%,0 57%,100% 57%,100% 75%,0 75%,0 86%,100% 86%,100% 100%,0 100%)}
+@media(max-width:900px){.topbar{gap:14px}.main-nav{gap:12px;font-size:10px}.topbar>.button{padding-inline:11px}.studio-page-section .studio-layout{grid-template-columns:minmax(0,1fr) minmax(245px,.8fr)}}
+@media(max-width:700px){
+ .topbar{height:auto;min-height:60px;padding:8px 14px;display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+ .topbar .main-nav{display:flex;grid-column:1/-1;grid-row:2;gap:20px;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 0 6px;font-size:10px}
+ .topbar .main-nav::-webkit-scrollbar{display:none}
+ .topbar .brand{grid-column:1;grid-row:1}.topbar>.button{grid-column:2;grid-row:1;min-height:34px;font-size:10px;padding-inline:11px}
+ .main-nav a{flex:0 0 auto}.main-nav a.current::after{bottom:0}
+ .page-intro{padding-top:44px;padding-bottom:20px}
+ .page-intro h1{font-size:clamp(38px,10vw,52px);margin:17px 0 12px}
+ .page-intro>p{font-size:13px;line-height:1.75}
+ .explorer-page-section,.studio-page-section,.math-page-section,.projects-page-section{padding-top:16px;padding-bottom:56px}
+ .explorer-page-section .explorer-layout{display:flex;flex-direction:column;gap:14px}
+ .explorer-page-section .graph-card{order:-1}.explorer-page-section .explorer-card{order:0}
+ .explorer-page-section .explorer-lower{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:13px}
+ .studio-page-section .studio-layout{display:flex;flex-direction:column;gap:14px}
+ .studio-page-section .studio-viewport{height:225px}.studio-page-section .studio-viewport canvas{width:min(270px,100%)}
+ .home-pages{padding-top:58px;padding-bottom:58px}
+ .home-pages .section-heading{display:block;margin-bottom:22px}
+ .page-link-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .page-link-card,.page-link-feature{grid-column:auto;min-height:205px;padding:20px;border-radius:16px}
+ .page-link-feature{min-height:220px}
+ .page-link-card h3{font-size:20px;margin-top:24px}.page-link-feature h3{font-size:23px}
+ .page-link-card p{font-size:12px}.page-link-glyph{right:19px;top:17px;width:38px;height:38px}
+ .home-hero .hero-visual{width:100%}
+}
+.presentation-page{min-height:100vh;display:flex;flex-direction:column}
+.presentation-main{flex:1;display:flex;flex-direction:column;width:min(1000px,calc(100% - 48px));padding-top:26px;padding-bottom:30px}
+.presentation-topline{display:flex;align-items:center;justify-content:space-between}
+.presentation-content{width:min(900px,100%);margin:auto;text-align:center;padding:32px 0;overflow:visible}
+.presentation-content h1{font-size:clamp(38px,6vw,68px);line-height:1.1;letter-spacing:-.06em;margin:0 0 14px}
+.presentation-content h1 em{font-style:normal;color:#c9d8ee}
+.presentation-page .presentation-description{font-size:14px;color:#a1a3a6;line-height:1.8;max-width:620px;margin:0 auto}
+.presentation-page .presentation-canvas-wrap{margin:30px auto 14px}
+.presentation-page .presentation-canvas-wrap canvas{display:block;width:min(74vw,740px);max-width:100%;height:auto;aspect-ratio:106/17;image-rendering:pixelated}
+.presentation-page .presentation-equation{font-size:17px;color:#f4f1e9}
+.presentation-page .presentation-k{color:#a1a3a6;overflow-wrap:anywhere}
+.presentation-page .presentation-progress{height:3px;width:100%;margin:0;background:#292d33}
+.presentation-page .presentation-progress span{display:block;height:100%;background:var(--red);transition:width .2s}
+@media(max-width:700px){.presentation-main{width:calc(100% - 28px);padding-top:20px}.presentation-content{padding:25px 0}.presentation-page .presentation-description{font-size:12px}.presentation-page .presentation-equation{font-size:clamp(12px,3.8vw,16px);line-height:1.7}.presentation-page .presentation-canvas-wrap{margin:22px auto 12px}}

@@ -1,5 +1,9 @@
-const CACHE_NAME = 'tupperlabs-static-v3';
-const APP_FILES = ['/', '/index.html', '/styles.css', '/styles-theme.css', '/src/main.js', '/src/math.js', '/favicon.svg', '/sw.js'];
+const CACHE_NAME = 'tupperlabs-static-v4';
+const APP_FILES = [
+  '/', '/index.html', '/explore.html', '/studio.html', '/mathematics.html', '/projects.html', '/presentation.html',
+  '/styles.css', '/styles-theme.css', '/src/explorer.js', '/src/studio-page.js', '/src/presentation-page.js', '/src/math.js',
+  '/favicon.svg', '/sw.js'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
@@ -16,18 +20,14 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then((response) => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+      if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
       return response;
-    }).catch(() => caches.match('/index.html')));
+    }).catch(async () => (await caches.match(request)) || caches.match('/index.html')));
     return;
   }
 
   event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-    if (response.ok && url.origin === self.location.origin) {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-    }
+    if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
     return response;
   })));
 });
