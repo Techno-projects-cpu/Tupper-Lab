@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tupperlabs-static-v2';
+const CACHE_NAME = 'tupperlabs-static-v3';
 const APP_FILES = ['/', '/index.html', '/styles.css', '/styles-theme.css', '/src/main.js', '/src/math.js', '/favicon.svg', '/sw.js'];
 
 self.addEventListener('install', (event) => {

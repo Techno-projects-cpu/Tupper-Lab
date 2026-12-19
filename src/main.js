@@ -20,7 +20,7 @@ function paintBitmap(canvas, bitmap, selected = null) {
   if (selected !== null) {
     const x = selected % WIDTH;
     const y = Math.floor(selected / WIDTH);
-    context.strokeStyle = '#e28b40'; context.lineWidth = 0.16;
+    context.strokeStyle = '#ff4d3d'; context.lineWidth = 0.16;
     context.strokeRect(x + .08, y + .08, .84, .84);
   }
 }
@@ -124,12 +124,12 @@ function renderGraph() {
     ctx.fillText(String(tick), x, baseY + 8);
   }
   // The evaluated band is a finite region, never an infinite-plane render.
-  ctx.fillStyle = '#121820'; ctx.fillRect(left, bandTop, bandW, sy * 17);
-  ctx.strokeStyle = '#7fb0ff'; ctx.lineWidth = 1; ctx.strokeRect(left + .5, bandTop + .5, bandW - 1, sy * 17 - 1);
+  ctx.fillStyle = '#121418'; ctx.fillRect(left, bandTop, bandW, sy * 17);
+  ctx.strokeStyle = 'rgba(255,77,61,.55)'; ctx.lineWidth = 1; ctx.strokeRect(left + .5, bandTop + .5, bandW - 1, sy * 17 - 1);
   ctx.save(); ctx.beginPath(); ctx.rect(left, bandTop, bandW, sy * 17); ctx.clip();
   for (let row = 0; row < HEIGHT; row++) {
     for (let col = 0; col < WIDTH; col++) if (state.bitmap[row * WIDTH + col]) {
-      ctx.fillStyle = '#7fb0ff';
+      ctx.fillStyle = '#f4f1e9';
       ctx.fillRect(left + col * actualCellX, bandTop + (HEIGHT - 1 - row) * sy, actualCellX + .3, sy + .25);
     }
   }
@@ -142,7 +142,7 @@ function renderGraph() {
   ctx.fillStyle = '#728497'; ctx.font = '8px "DM Mono", monospace'; ctx.fillText('EVALUATION BAND', left + 5, bandTop - 13);
   if (state.selected !== null) {
     const col = state.selected % WIDTH, row = Math.floor(state.selected / WIDTH);
-    ctx.strokeStyle = '#dd8740'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ff4d3d'; ctx.lineWidth = 1.5;
     ctx.strokeRect(left + col * actualCellX, bandTop + (HEIGHT - 1 - row) * sy, actualCellX, sy);
   }
 }
