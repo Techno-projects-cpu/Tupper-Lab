@@ -23,7 +23,7 @@ function update() {
   document.getElementById('presentation-k').textContent = `k = ${FAMOUS_K}`;
 }
 const canvas = document.getElementById('presentation-canvas'), bitmap = decodeCoordinate(FAMOUS_K), ctx = canvas.getContext('2d', { alpha: false }), image = ctx.createImageData(106, 17);
-for (let i = 0; i < bitmap.length; i++) image.data.set(bitmap[i] ? [244,241,233,255] : [11,12,14,255], i * 4);
+for (let i = 0; i < bitmap.length; i++) image.data.set(bitmap[i] ? [18,19,20,255] : [255,255,255,255], i * 4);
 ctx.putImageData(image, 0, 0);
 document.getElementById('presentation-prev').addEventListener('click', () => { index = Math.max(0, index - 1); update(); });
 document.getElementById('presentation-next').addEventListener('click', () => { if (index === steps.length - 1) location.href = '/explore.html'; else { index++; update(); } });

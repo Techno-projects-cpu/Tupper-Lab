@@ -121,9 +121,9 @@ export function createPng(bitmap, scale = 4) {
   exportCanvas.height = HEIGHT * scale;
   const context = exportCanvas.getContext('2d');
   context.imageSmoothingEnabled = false;
-  context.fillStyle = '#0b0c0e';
+  context.fillStyle = '#ffffff';
   context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-  context.fillStyle = '#f4f1e9';
+  context.fillStyle = '#121314';
   for (let row = 0; row < HEIGHT; row++) {
     for (let col = 0; col < WIDTH; col++) {
       if (bitmap[row * WIDTH + col]) context.fillRect(col * scale, row * scale, scale, scale);

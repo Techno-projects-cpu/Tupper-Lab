@@ -140,7 +140,7 @@ test('the canonical floored-modulo formula agrees with every decoded pixel', () 
   assert.equal(evaluateTupperFormula(0, 53n), false);
 });
 
-test('PNG export validates inputs and uses the matching dark UI palette', () => {
+test('PNG export validates inputs and uses the matching light UI palette', () => {
   assert.throws(() => createPng(new Uint8Array(PIXELS), 65), /between 1 and 64/);
   const invalidPixel = blank(); invalidPixel[17] = 3;
   assert.throws(() => createPng(invalidPixel), /exactly 0 or 1/);
@@ -160,8 +160,8 @@ test('PNG export validates inputs and uses the matching dark UI palette', () => 
     assert.equal(canvas.width, WIDTH * 2);
     assert.equal(canvas.height, HEIGHT * 2);
     assert.equal(context.imageSmoothingEnabled, false);
-    assert.deepEqual(fills.map((fill) => fill.color), ['#0b0c0e', '#f4f1e9']);
-    assert.deepEqual(fills[1], { color: '#f4f1e9', x: 0, y: 0, width: 2, height: 2 });
+    assert.deepEqual(fills.map((fill) => fill.color), ['#ffffff', '#121314']);
+    assert.deepEqual(fills[1], { color: '#121314', x: 0, y: 0, width: 2, height: 2 });
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;

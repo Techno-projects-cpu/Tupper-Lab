@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tupperlabs-static-v5';
+const CACHE_NAME = 'tupperlabs-static-v7';
 const APP_FILES = [
   '/', '/index.html', '/explore.html', '/studio.html', '/mathematics.html', '/projects.html', '/presentation.html',
   '/styles.css', '/styles-theme.css', '/src/site.js', '/src/explorer.js', '/src/studio-page.js',
