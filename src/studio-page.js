@@ -1,7 +1,7 @@
 import './site.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
-const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: matchMedia('(max-width: 700px)').matches ? 2 : 3, tool: 'draw', drawing: false, saved: false, drawValue: 1, undo: [], redo: [], generated: null };
+const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: matchMedia('(max-width: 700px)').matches ? 2 : 5.5, tool: 'draw', drawing: false, saved: false, drawValue: 1, undo: [], redo: [], generated: null };
 const canvas = $('studio-canvas');
 function toast(message) { const node = $('toast'); node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400); }
 function render() { const ctx = canvas.getContext('2d', { alpha: false }), image = ctx.createImageData(WIDTH, HEIGHT); for (let i = 0; i < PIXELS; i++) { const offset = i * 4, color = state.bitmap[i] ? [18, 19, 20] : [255, 255, 255]; image.data.set([...color, 255], offset); } ctx.putImageData(image, 0, 0); if (state.cursor !== null) { ctx.strokeStyle = '#df5144'; ctx.lineWidth = .16; ctx.strokeRect(state.cursor % WIDTH + .08, Math.floor(state.cursor / WIDTH) + .08, .84, .84); } canvas.style.width = `${WIDTH * state.zoom}px`; $('studio-zoom-readout').textContent = `${state.zoom}×`; $('studio-pixel-count').textContent = `${countInk(state.bitmap).toLocaleString()} INK PIXELS`; $('undo-button').disabled = !state.undo.length; $('redo-button').disabled = !state.redo.length; }

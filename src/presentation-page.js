@@ -5,7 +5,7 @@ const steps = [
   ['A FINITE WINDOW', 'Look at the<br><em>106 × 17 field.</em>', 'Every square represents one yes-or-no decision at an integer coordinate. The equation’s infinite plane is not rendered—only this defined window.'],
   ['THE SELF-REFERENTIAL EXAMPLE', 'The formula is<br><em>in the picture.</em>', 'This published 543-digit coordinate decodes into the famous bitmap of the formula itself. The coordinate is verified and the pixels are evaluated exactly.'],
   ['THE COORDINATE', 'One integer called<br><em>k.</em>', 'For a standard aligned bitmap, k is 17 times an integer N. The binary digits of N encode the 1,802 pixel positions.'],
-  ['DECODING', 'Shift. Read.<br><em>Mark the pixel.</em>', 'Powers of two shift one selected digit into view. A set bit makes ink; an unset bit leaves that square empty.'],
+  ['DECODING', 'Shift. Read.<br><em>Mark the pixel.</em>', 'Powers of two shift one selected digit into view. A set bit makes ink; an unset bit leaves that square empty. No pixel gets left behind.'],
   ['MAKE SOMETHING NEW', 'The grid is<br><em>yours to draw.</em>', 'Open Pixel Studio to draw a new bitmap. The underlying canvas remains exactly 106 columns by 17 rows.'],
   ['GENERATE k', 'A drawing becomes<br><em>a number.</em>', 'Generate k in Pixel Studio. Every pixel is packed into a BigInt, then multiplied by 17—without rounding.'],
   ['PROVE THE ROUND TRIP', 'Decode it.<br><em>Same picture.</em>', 'Paste or share your coordinate in the Formula Explorer. The decoded result is compared pixel by pixel with the original drawing.'],
@@ -17,6 +17,8 @@ function update() {
   document.getElementById('presentation-title').innerHTML = title;
   document.getElementById('presentation-description').textContent = description;
   document.getElementById('presentation-counter').textContent = `${String(index + 1).padStart(2, '0')} / ${String(steps.length).padStart(2, '0')}`;
+  const progress = document.getElementById('presentation-progress-track');
+  progress.setAttribute('aria-valuenow', String(index + 1));
   document.getElementById('presentation-progress').style.width = `${(index + 1) / steps.length * 100}%`;
   document.getElementById('presentation-prev').disabled = index === 0;
   document.getElementById('presentation-next').textContent = index === steps.length - 1 ? 'Finish ✓' : 'Next step →';

@@ -2,29 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#f7f7f4" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f5f2" />
   <meta name="color-scheme" content="light" />
-  <meta name="description" content="Welcome to my project on Tupper's self-referential equation. Draw a bitmap or explore its graph from the origin." />
-  <title>TupperLabs — Tupper's Self-Referential Equation</title>
+  <meta name="description" content="A picture encoded as one exact integer. Draw your own bitmap or explore Tupper's self-referential equation." />
+  <title>TupperLabs — A picture, as an integer</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/styles-theme.css" />
+  <link rel="preload" href="/styles.css?v=10" as="style" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
 </head>
-<body class="landing-page">
-  <main class="landing-shell">
-    <a class="landing-brand" href="/" aria-label="TupperLabs home"><span class="landing-mark">T</span><span>TUPPER <b>LABS</b></span></a>
-    <section class="landing-content" aria-labelledby="welcome-title">
-      <div class="landing-overline">WELCOME TO MY PROJECT <span>/</span> TUPPER LABS</div>
-      <h1 id="welcome-title">Tupper’s<br><span>Self-Referential</span><br><em>Equation.</em></h1>
-      <p>A formula that turns one exact integer into a picture.<br>Draw your own, or explore the graph from the origin.</p>
-      <div class="landing-spec" aria-label="106 columns by 17 rows, 1,802 binary positions"><span>PIXEL FIELD</span><b>106 × 17</b><i></i><span>BINARY POSITIONS</span><b>1,802</b></div>
-      <div class="landing-actions">
-        <a class="landing-button landing-button-primary" href="/studio.html">Draw <span class="landing-arrow">→</span></a>
-        <a class="landing-button landing-button-secondary" href="/explore.html">Explore the graph <span class="landing-arrow">→</span></a>
+<body class="home-page">
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="TupperLabs home"><span class="wordmark-symbol" aria-hidden="true">T<span>•</span></span><span>TUPPER<span class="wordmark-light">LABS</span></span></a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/explore.html">Explore</a><a href="/studio.html">Studio</a><a href="/mathematics.html">The math</a><a href="/projects.html">Projects</a>
+    </nav>
+    <a class="header-link" href="/presentation.html">Take the tour <svg class="icon" aria-hidden="true"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></a>
+  </header>
+  <main>
+    <section class="home-hero wrap" aria-labelledby="welcome-title">
+      <div class="home-copy">
+        <div class="eyebrow"><span class="status-led"></span> A SMALL LAB FOR A LARGE NUMBER</div>
+        <h1 id="welcome-title">A picture,<br>hidden in <span>one integer.</span></h1>
+        <p class="hero-lede">Welcome to TupperLabs. Draw a tiny bitmap, turn it into an exact number, or see how an equation manages to draw itself.</p>
+        <div class="hero-actions">
+          <a class="button button-dark" href="/studio.html">Draw <svg class="icon" aria-hidden="true"><use href="/assets/lucide-icons.svg#arrow-right"></use></svg></a>
+          <a class="button button-light" href="/explore.html">Explore the graph <svg class="icon" aria-hidden="true"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="hero-footnote"><span>106 × 17</span><i></i><span>1,802 binary decisions</span><i></i><span>zero vibes-based rounding</span></div>
+      </div>
+      <figure class="hero-specimen" aria-labelledby="specimen-caption">
+        <div class="specimen-header"><span class="eyebrow" id="specimen-caption">FIG. 01 <b>— SELF-REFERENCE</b></span><span class="specimen-live"><span></span> DECODED</span></div>
+        <div class="specimen-grid"><canvas id="landing-bitmap" width="106" height="17" aria-label="Bitmap decoded from Tupper's famous self-referential coordinate"></canvas></div>
+        <div class="specimen-axis"><span>0</span><i></i><span>53</span><i></i><span>105</span><span class="axis-label">COLUMNS</span></div>
+        <div class="specimen-footer"><span>THE FORMULA, DRAWN BY THE FORMULA</span><span class="mono">k = 17 × N</span></div>
+        <div class="specimen-dots" aria-hidden="true"></div>
+      </figure>
+      <div class="hero-index" aria-hidden="true">T—01</div>
+    </section>
+    <section class="home-note wrap" aria-label="About the experience">
+      <span class="note-index">01 / 03</span><p>One equation. A very large integer. <strong>Every pixel exactly accounted for.</strong></p><a href="/mathematics.html">See how it works <svg class="icon" aria-hidden="true"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></a>
+    </section>
+    <section class="path-section wrap" aria-labelledby="path-title">
+      <div class="path-heading"><div><span class="eyebrow"><span class="section-number">THE LAB</span> PICK A DOOR</div><h2 id="path-title">Three ways in.<br><span>One very large number.</span></h2></div>
+      <div class="path-grid">
+        <a class="path-card path-draw" href="/studio.html"><div class="path-top"><span>01 / MAKE</span><svg class="icon"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></div><div class="path-art draw-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Draw something.</h3><p>106 × 17 pixels. Infinite room for a tiny masterpiece.</p><span class="path-link">OPEN PIXEL STUDIO <svg class="icon"><use href="/assets/lucide-icons.svg#arrow-right"></use></svg></span></a>
+        <a class="path-card path-explore" href="/explore.html"><div class="path-top"><span>02 / INSPECT</span><svg class="icon"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></div><div class="path-art graph-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b><span>(0, 0)</span></div><h3>Explore the graph.</h3><p>Start at the origin. Nudge <i>k</i>. Find the picture hiding in the plane.</p><span class="path-link">OPEN THE GRAPH <svg class="icon"><use href="/assets/lucide-icons.svg#arrow-right"></use></svg></span></a>
+        <a class="path-card path-math" href="/mathematics.html"><div class="path-top"><span>03 / UNDERSTAND</span><svg class="icon"><use href="/assets/lucide-icons.svg#arrow-up-right"></use></svg></div><div class="path-art math-art" aria-hidden="true"><span>½ &lt; ⌊…⌋</span><small>TRUE → INK</small></div><h3>Meet the inequality.</h3><p>Binary shifts, floor functions, and one surprisingly artistic integer.</p><span class="path-link">LEARN THE TRICK <svg class="icon"><use href="/assets/lucide-icons.svg#arrow-right"></use></svg></span></a>
       </div>
     </section>
+    <section class="fact-band" aria-label="By the numbers"><div class="wrap fact-inner"><div class="fact-copy"><span class="eyebrow">THE FAMOUS BITMAP</span><h2>543 digits.<br><span>Not one rounded.</span></h2><p>The self-portrait coordinate is verified and decoded with exact integer math. BigInt does the heavy lifting. It asked for no gym membership.</p><a class="button button-light" id="load-famous-link" href="/explore.html">Load the self-portrait <svg class="icon"><use href="/assets/lucide-icons.svg#arrow-right"></use></svg></a></div><div class="fact-stats"><div><strong>106</strong><span>COLUMNS</span></div><div><strong>17</strong><span>ROWS</span></div><div><strong>1,802</strong><span>BINARY CHOICES</span></div><div><strong>0</strong><span>ROUNDING ERRORS</span></div><div class="fact-stamp" aria-hidden="true">EXACT<br>BY DESIGN<span>•</span></div></div></div></section>
   </main>
-  <script type="module" src="/src/site.js"></script>
+  <footer class="site-footer wrap"><a class="wordmark wordmark-small" href="/"><span class="wordmark-symbol" aria-hidden="true">T<span>•</span></span><span>TUPPER<span class="wordmark-light">LABS</span></span></a><span>AN EXACT LITTLE EXPLORATION OF A REMARKABLE FORMULA.</span><span class="footer-aside">If it rounds, it isn't invited.</span></footer>
+  <script type="module" src="/src/landing.js"></script>
 </body>
 </html>
