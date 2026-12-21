@@ -20,7 +20,8 @@ Deploy the repository root as a static site on Vercel (no build command and no o
 ## Features
 
 - **Explore the graph** (`/explore.html`): opens at `k = 0`, the origin window `(x, y) = (0, 0)`, and plots the 106 × 17 integer lattice slice. Enter another coordinate to inspect that slice; click or keyboard-navigate pixels to inspect their bits. Includes zoom, coordinate copy, light-theme PNG export, and grouped binary digits for aligned coordinates.
-- **Pixel Studio** (`/studio.html`): draw/erase by pointer, touch, or keyboard; zoom, clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
+- **Pixel Studio** (`/studio.html`): draw/erase by pointer, touch, or keyboard; zoom, full-screen canvas mode (`F` / `Esc`), clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
+- **Complex Lab** (`/complex.html`): interactive complex plane, magnitude/argument, multiplication transforms, roots of unity, linked Mandelbrot/Julia fractals, and the unit-circle power map `z → zⁿ`. Runs locally in canvas with no math API or external plotting dependency.
 - **Landing page** (`/`): a short welcome with only the two main actions, Draw and Explore the graph.
 - **Mathematics and Projects** remain available as secondary pages.
 - **Share links:** `/explore.html?k=<integer>` loads a coordinate directly. No account or backend is needed.
@@ -42,8 +43,11 @@ The preloaded self-reference coordinate is the published 543-digit value listed 
 
 ## Other projects
 
-- **ZeroVast** — My portfolio website: [Zero-vast.vercel.app](https://Zero-vast.vercel.app)
-- **Vignan Vidyanikethan AI** — A study AI project: [VignanvidyanikethanAI.onrender.com](https://VignanvidyanikethanAI.onrender.com)
+- **ZeroVast** — Independent web portfolio: [live site](https://zero-vast.vercel.app) · [source](https://github.com/Techno-projects-cpu/ZeroVast)
+- **CamWatermark** — Privacy-first browser photo styling studio: [live site](https://camwatermark.vercel.app) · [source](https://github.com/Techno-projects-cpu/CamWatermark)
+- **Max World** — Khammam CCTV and laptop sales/service business site: [live site](https://maxworld-delta.vercel.app) · [source](https://github.com/Techno-projects-cpu/MaxWorld)
+- **Apni Pathshala concept** — Unofficial student redesign, not affiliated with the organization: [live concept](https://apnipatshala.vercel.app) · [source](https://github.com/Techno-projects-cpu/Apni-Patshala)
+- **Vignan Vidyanikethan AI** — Textbook-grounded study assistant: [live demo](https://techno-projects-cpu.github.io/Vignan-Vidyanikethan-AI/) · [source](https://github.com/Techno-projects-cpu/Vignan-Vidyanikethan-AI)
 
 ## Tests
 

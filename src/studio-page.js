@@ -1,10 +1,56 @@
 import './site.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
-const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: matchMedia('(max-width: 700px)').matches ? 2 : 5.5, tool: 'draw', drawing: false, saved: false, drawValue: 1, undo: [], redo: [], generated: null };
+const initialZoom = matchMedia('(max-width: 700px)').matches ? 2 : 5.5;
+const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: initialZoom, tool: 'draw', drawing: false, saved: false, drawValue: 1, undo: [], redo: [], generated: null };
 const canvas = $('studio-canvas');
+const workspace = $('drawing-workspace');
+const fullscreenButton = $('fullscreen-studio');
+function fullscreenActive() { return document.fullscreenElement === workspace || workspace.classList.contains('fullscreen-fallback'); }
+function displayZoom() {
+  if (!fullscreenActive()) return state.zoom;
+  const bounds = workspace.getBoundingClientRect();
+  const width = Math.max(280, bounds.width || innerWidth) - 48;
+  const height = Math.max(240, bounds.height || innerHeight) - 210;
+  return Math.max(1.2, Math.floor(Math.min(width / WIDTH, height / HEIGHT)));
+}
+function syncFullscreenButton() {
+  const active = fullscreenActive();
+  fullscreenButton.textContent = active ? 'Exit full screen' : '⛶ Full screen';
+  fullscreenButton.setAttribute('aria-label', active ? 'Exit full-screen drawing mode' : 'Enter full-screen drawing mode');
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+}
+async function toggleFullscreen() {
+  if (fullscreenActive()) {
+    if (document.fullscreenElement === workspace) await document.exitFullscreen().catch(() => {});
+    else { workspace.classList.remove('fullscreen-fallback'); document.body.classList.remove('drawing-fullscreen-open'); }
+    syncFullscreenButton(); render(); return;
+  }
+  if (workspace.requestFullscreen) {
+    try { await workspace.requestFullscreen(); syncFullscreenButton(); render(); return; }
+    catch { /* Use the in-page fallback when browser fullscreen is unavailable. */ }
+  }
+  workspace.classList.add('fullscreen-fallback'); document.body.classList.add('drawing-fullscreen-open');
+  syncFullscreenButton(); render();
+}
+fullscreenButton.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => { syncFullscreenButton(); render(); });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && workspace.classList.contains('fullscreen-fallback')) toggleFullscreen();
+  if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName)) { event.preventDefault(); toggleFullscreen(); }
+});
 function toast(message) { const node = $('toast'); node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400); }
-function render() { const ctx = canvas.getContext('2d', { alpha: false }), image = ctx.createImageData(WIDTH, HEIGHT); for (let i = 0; i < PIXELS; i++) { const offset = i * 4, color = state.bitmap[i] ? [18, 19, 20] : [255, 255, 255]; image.data.set([...color, 255], offset); } ctx.putImageData(image, 0, 0); if (state.cursor !== null) { ctx.strokeStyle = '#df5144'; ctx.lineWidth = .16; ctx.strokeRect(state.cursor % WIDTH + .08, Math.floor(state.cursor / WIDTH) + .08, .84, .84); } canvas.style.width = `${WIDTH * state.zoom}px`; $('studio-zoom-readout').textContent = `${state.zoom}×`; $('studio-pixel-count').textContent = `${countInk(state.bitmap).toLocaleString()} INK PIXELS`; $('undo-button').disabled = !state.undo.length; $('redo-button').disabled = !state.redo.length; }
+function render() {
+  const ctx = canvas.getContext('2d', { alpha: false }), image = ctx.createImageData(WIDTH, HEIGHT);
+  for (let i = 0; i < PIXELS; i++) { const offset = i * 4, color = state.bitmap[i] ? [18, 19, 20] : [255, 255, 255]; image.data.set([...color, 255], offset); }
+  ctx.putImageData(image, 0, 0);
+  if (state.cursor !== null) { ctx.strokeStyle = '#df5144'; ctx.lineWidth = .16; ctx.strokeRect(state.cursor % WIDTH + .08, Math.floor(state.cursor / WIDTH) + .08, .84, .84); }
+  const zoom = displayZoom();
+  canvas.style.width = `${WIDTH * zoom}px`;
+  $('studio-zoom-readout').textContent = fullscreenActive() ? `${zoom}× FIT` : `${state.zoom}×`;
+  $('studio-pixel-count').textContent = `${countInk(state.bitmap).toLocaleString()} INK PIXELS`;
+  $('undo-button').disabled = !state.undo.length; $('redo-button').disabled = !state.redo.length;
+}
 function snapshot() { state.undo.push(state.bitmap.slice()); if (state.undo.length > 60) state.undo.shift(); state.redo = []; }
 function invalidateGenerated() { if (state.generated !== null) { state.generated = null; $('generated-value').textContent = 'Draw something, then generate a coordinate.'; $('copy-generated').disabled = true; $('share-generated').disabled = true; $('studio-state').textContent = 'READY TO DRAW'; } }
 function brush(index) { if (state.bitmap[index] === state.drawValue) return; if (state.drawing && !state.saved) { snapshot(); state.saved = true; } state.bitmap[index] = state.drawValue; invalidateGenerated(); render(); }
@@ -25,5 +71,8 @@ async function copy(text, message) { try { await navigator.clipboard.writeText(t
 $('copy-generated').addEventListener('click', () => { if (state.generated !== null) copy(String(state.generated), 'Generated coordinate copied.'); });
 $('share-generated').addEventListener('click', async () => { if (state.generated === null) return; const url = coordinateLink(state.generated, new URL('/explore.html', location.origin).href); if (navigator.share) { try { await navigator.share({ title: 'My Tupper bitmap', text: 'Decode my bitmap with TupperLabs', url }); } catch (error) { if (error.name !== 'AbortError') copy(url, 'Share link copied.'); } } else copy(url, 'Share link copied.'); });
 $('download-studio').addEventListener('click', () => downloadBitmapPng(state.bitmap, 'tupper-studio.png'));
-window.addEventListener('resize', () => { if (innerWidth <= 700 && state.zoom <= 3) { state.zoom = Math.min(state.zoom, Math.max(1.2, (canvas.parentElement.clientWidth - 20) / WIDTH)); render(); } });
+window.addEventListener('resize', () => {
+  if (fullscreenActive()) { render(); return; }
+  if (innerWidth <= 700 && state.zoom <= 3) { state.zoom = Math.min(state.zoom, Math.max(1.2, (canvas.parentElement.clientWidth - 20) / WIDTH)); render(); }
+});
 render();
