@@ -10,7 +10,7 @@ function paint(canvas) {
 }
 paint(document.getElementById('hero-bitmap'));
 paint(document.getElementById('famous-bitmap'));
-document.getElementById('open-famous-coordinate').href = `/explore.html?k=${FAMOUS_K}#interactive-graph`;
+document.getElementById('open-famous-coordinate').href = `/explore?k=${FAMOUS_K}#interactive-graph`;
 
 const scenes = [...document.querySelectorAll('.story-scene')];
 const links = [...document.querySelectorAll('.story-toc a')];

@@ -1,8 +1,8 @@
-const CACHE_NAME = 'tupperlabs-static-v15';
+const CACHE_NAME = 'tupperlabs-static-v16';
 const APP_FILES = [
-  '/', '/index.html', '/explore.html', '/studio.html', '/complex.html', '/mathematics.html', '/projects.html', '/presentation.html',
-  '/styles.css?v=15', '/assets/lucide-icons.svg', '/assets/LUCIDE-LICENSE.txt', '/fonts/geist-sans-variable.woff2', '/fonts/geist-mono-variable.woff2', '/fonts/geist-pixel-square.woff2', '/fonts/OFL.txt', '/src/site.js', '/src/landing.js', '/src/explorer.js', '/src/studio-page.js', '/src/studio-view.js', '/src/complex-page.js', '/src/complex-math.js',
-  '/src/presentation-page.js', '/src/math.js', '/favicon.svg', '/sw.js'
+  '/', '/index.html', '/explore', '/studio', '/complex', '/mathematics', '/projects', '/presentation', '/cryptography',
+  '/styles.css?v=17', '/assets/lucide-icons.svg', '/assets/LUCIDE-LICENSE.txt', '/fonts/geist-sans-variable.woff2', '/fonts/geist-mono-variable.woff2', '/fonts/geist-pixel-square.woff2', '/fonts/OFL.txt', '/src/site.js', '/src/landing.js', '/src/explorer.js', '/src/studio-page.js', '/src/studio-view.js', '/src/complex-page.js', '/src/complex-math.js',
+  '/src/presentation-page.js', '/src/crypto-page.js', '/src/crypto-demo.js', '/src/tupper-transport.js', '/src/math.js', '/favicon.svg', '/sw.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -22,7 +22,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(request).then((response) => {
       if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
       return response;
-    }).catch(async () => (await caches.match(request)) || caches.match('/index.html')));
+    }).catch(async () => (await caches.match(request, { ignoreSearch: true })) || caches.match('/index.html')));
     return;
   }
 
