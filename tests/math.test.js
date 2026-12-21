@@ -111,6 +111,9 @@ test('share links preserve the complete coordinate and route to the explorer', (
   assert.equal(shared.searchParams.get('k'), FAMOUS_K.toString());
   assert.equal(shared.hash, '#explorer');
   assert.equal(normalizeCoordinate(shared.searchParams.get('k')), FAMOUS_K);
+  const cleanLink = new URL(coordinateLink(FAMOUS_K, 'https://lab.example/explore'));
+  assert.equal(cleanLink.pathname, '/explore');
+  assert.equal(cleanLink.searchParams.get('k'), FAMOUS_K.toString());
 });
 
 test('validation rejects malformed values and unsafe Number coordinates clearly', () => {

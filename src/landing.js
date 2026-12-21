@@ -4,7 +4,7 @@ import { WIDTH, HEIGHT, FAMOUS_K, decodeCoordinate } from './math.js';
 const canvas = document.getElementById('landing-bitmap');
 const context = canvas?.getContext('2d');
 const famousLink = document.getElementById('load-famous-link');
-if (famousLink) famousLink.href = `/explore.html?k=${FAMOUS_K}`;
+if (famousLink) famousLink.href = `/explore?k=${FAMOUS_K}`;
 if (context) {
   const bitmap = decodeCoordinate(FAMOUS_K);
   context.fillStyle = '#151614';

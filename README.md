@@ -4,29 +4,30 @@ A lightweight, interactive explorer for Tupper's self-referential formula. The a
 
 ## Run locally
 
-Requirements: Node.js 18+ for the test runner and Python 3 for the static server. No install step or build process is required.
+Requirements: Node.js 18+ for the test runner and Python 3 for the static server. No install step or build process is required. The included local server also serves extensionless page routes and redirects old `.html` URLs to their clean equivalents.
 
 ```sh
 npm test
 npm run serve
 ```
 
-Then open `http://localhost:4173`. The entry page keeps the two main actions in focus: Draw (`/studio.html`) and Explore the graph (`/explore.html`). The studio uses the standard 106-column × 17-row bitmap (1,802 pixels) and calculates its exact coordinate k. The graph page opens at the origin `(0, 0)` and lets you inspect other vertical slices. Mathematics, Projects, and Presentation remain separate pages. The app uses local assets and makes no API calls for decoding, encoding, or editing; on HTTPS (or localhost), the service worker caches the pages for offline revisits.
+Then open `http://localhost:4173`. The entry page keeps the two main actions in focus: Draw (`/studio`) and Explore the graph (`/explore`). The studio uses the standard 106-column × 17-row bitmap (1,802 pixels) and calculates its exact coordinate k. The graph page opens at the origin `(0, 0)` and lets you inspect other vertical slices. Mathematics, Projects, Presentation, and the optional Crypto Demo are separate pages. The app uses local assets and makes no API calls for decoding, encoding, or editing; on HTTPS (or localhost), the service worker caches the pages for offline revisits.
 
 ## Deploy
 
-Deploy the repository root as a static site on Vercel (no build command and no output directory are required). `vercel.json` configures response security headers. Any static host can serve the same root; ensure it serves `sw.js` with a JavaScript MIME type and over HTTPS to enable offline caching.
+Deploy the repository root as a static site on Vercel (no build command and no output directory are required). `vercel.json` enables clean URLs and configures response security headers. Any static host can serve the same root; ensure it serves `sw.js` with a JavaScript MIME type and over HTTPS to enable offline caching.
 
 ## Features
 
-- **Explore the graph** (`/explore.html`): opens at `k = 0`, the origin window `(x, y) = (0, 0)`, and plots the 106 × 17 integer lattice slice. Enter another coordinate to inspect that slice; click or keyboard-navigate pixels to inspect their bits. Includes zoom, coordinate copy, light-theme PNG export, and grouped binary digits for aligned coordinates.
-- **Pixel Studio** (`/studio.html`): draw/erase by pointer, touch, or keyboard; zoom, full-screen canvas mode (`F` / `Esc`), clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
-- **Complex Lab** (`/complex.html`): interactive complex plane, magnitude/argument, multiplication transforms, roots of unity, linked Mandelbrot/Julia fractals, and the unit-circle power map `z → zⁿ`. Runs locally in canvas with no math API or external plotting dependency.
+- **Explore the graph** (`/explore`): opens at `k = 0`, the origin window `(x, y) = (0, 0)`, and plots the 106 × 17 integer lattice slice. Enter another coordinate to inspect that slice; click or keyboard-navigate pixels to inspect their bits. Includes zoom, coordinate copy, light-theme PNG export, and grouped binary digits for aligned coordinates.
+- **Pixel Studio** (`/studio`): draw/erase by pointer, touch, or keyboard; zoom, full-screen canvas mode (`F` / `Esc`), clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
+- **Complex Lab** (`/complex`): interactive complex plane, magnitude/argument, multiplication transforms, roots of unity, linked Mandelbrot/Julia fractals, and the unit-circle power map `z → zⁿ`. Runs locally in canvas with no math API or external plotting dependency.
 - **Landing page** (`/`): a short welcome with only the two main actions, Draw and Explore the graph.
 - **Mathematics and Projects** remain available as secondary pages.
-- **Share links:** `/explore.html?k=<integer>` loads a coordinate directly. No account or backend is needed.
+- **Share links:** `/explore?k=<integer>` loads a coordinate directly. No account or backend is needed.
 - **Offline app shell:** after a successful visit on HTTPS (or localhost), the service worker caches the local pages and assets. No external font or API requests are required.
-- **Presentation mode** (`/presentation.html`): an eight-step, keyboard-friendly exhibition walkthrough, preloaded with the published self-referential example.
+- **Presentation mode** (`/presentation`): a scrollable, eight-chapter project walkthrough with live chapter tracking and the published self-referential example.
+- **Secret Note Demo** (`/cryptography`): a fun local-only friend-to-friend message demo using browser Web Crypto (AES-256-GCM, a random nonce and salt, PBKDF2-HMAC-SHA-256), with the encrypted envelope encoded into 225-byte Tupper coordinate blocks. Send the full envelope and share the passphrase separately. Tupper is a reversible carrier, not the cipher; this unaudited demo is not for genuinely sensitive messages.
 
 ## Mathematical convention
 
@@ -51,4 +52,4 @@ The preloaded self-reference coordinate is the published 543-digit value listed 
 
 ## Tests
 
-The Node built-in test suite checks blank and filled fields, a single pixel, opposite corners (including row orientation), deterministic and 32 seeded-random patterns, the published example, a very large coordinate, exact coordinate re-parsing, invalid inputs and pixel values, formula evaluation across all 17 coordinate residues, and pixel-by-pixel round trips. It also compares an independent exact modulo/floor evaluator against decoded pixels. Run with `npm test`.
+The Node built-in test suite checks bitmap edge cases, deterministic and seeded-random patterns, the published example, exact BigInt coordinates, formula evaluation, and pixel round trips. It also tests Tupper byte-block transport, AES-GCM encryption/decryption, fresh randomness, wrong-passphrase rejection, tamper detection, and message/passphrase limits. Run with `npm test`.
