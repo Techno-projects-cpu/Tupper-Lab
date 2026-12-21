@@ -1,4 +1,5 @@
 import './site.js';
+import { pixelIndexAtClientPoint } from './studio-view.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
 const initialZoom = matchMedia('(max-width: 700px)').matches ? 2 : 5.5;
@@ -6,38 +7,68 @@ const state = { bitmap: new Uint8Array(PIXELS), cursor: null, zoom: initialZoom,
 const canvas = $('studio-canvas');
 const workspace = $('drawing-workspace');
 const fullscreenButton = $('fullscreen-studio');
+let fullscreenPlaceholder = null;
 function fullscreenActive() { return document.fullscreenElement === workspace || workspace.classList.contains('fullscreen-fallback'); }
-function displayZoom() {
-  if (!fullscreenActive()) return state.zoom;
-  const bounds = workspace.getBoundingClientRect();
-  const width = Math.max(280, bounds.width || innerWidth) - 48;
-  const height = Math.max(240, bounds.height || innerHeight) - 210;
-  return Math.max(1.2, Math.floor(Math.min(width / WIDTH, height / HEIGHT)));
-}
 function syncFullscreenButton() {
   const active = fullscreenActive();
   fullscreenButton.textContent = active ? 'Exit full screen' : '⛶ Full screen';
   fullscreenButton.setAttribute('aria-label', active ? 'Exit full-screen drawing mode' : 'Enter full-screen drawing mode');
   fullscreenButton.setAttribute('aria-pressed', String(active));
 }
+function portalWorkspace() {
+  if (fullscreenPlaceholder) return;
+  // Make the workspace a direct body child so neither the encoder nor any
+  // animated/stacked ancestor can paint above the fullscreen drawing surface.
+  fullscreenPlaceholder = document.createComment('drawing-workspace-home');
+  workspace.parentNode.insertBefore(fullscreenPlaceholder, workspace);
+  document.body.append(workspace);
+}
+function enterFullscreenFallback() {
+  portalWorkspace();
+  workspace.classList.add('fullscreen-fallback');
+  document.body.classList.add('drawing-fullscreen-open');
+}
+function restoreWorkspace() {
+  workspace.classList.remove('fullscreen-fallback');
+  document.body.classList.remove('drawing-fullscreen-open');
+  if (fullscreenPlaceholder?.parentNode) fullscreenPlaceholder.parentNode.insertBefore(workspace, fullscreenPlaceholder);
+  fullscreenPlaceholder?.remove();
+  fullscreenPlaceholder = null;
+}
 async function toggleFullscreen() {
   if (fullscreenActive()) {
-    if (document.fullscreenElement === workspace) await document.exitFullscreen().catch(() => {});
-    else { workspace.classList.remove('fullscreen-fallback'); document.body.classList.remove('drawing-fullscreen-open'); }
+    if (document.fullscreenElement === workspace) {
+      await document.exitFullscreen().catch(() => {});
+      if (!document.fullscreenElement && fullscreenPlaceholder) restoreWorkspace();
+    } else restoreWorkspace();
     syncFullscreenButton(); render(); return;
   }
+  // Portal first for both native and fallback fullscreen so the encoder is never
+  // left in a higher stacking context alongside the canvas.
+  portalWorkspace();
+  document.body.classList.add('drawing-fullscreen-open');
   if (workspace.requestFullscreen) {
-    try { await workspace.requestFullscreen(); syncFullscreenButton(); render(); return; }
+    try {
+      await workspace.requestFullscreen();
+      if (document.fullscreenElement !== workspace) throw new Error('Fullscreen was not entered.');
+      syncFullscreenButton(); render(); return;
+    }
     catch { /* Use the in-page fallback when browser fullscreen is unavailable. */ }
   }
-  workspace.classList.add('fullscreen-fallback'); document.body.classList.add('drawing-fullscreen-open');
+  enterFullscreenFallback();
   syncFullscreenButton(); render();
 }
 fullscreenButton.addEventListener('click', toggleFullscreen);
-document.addEventListener('fullscreenchange', () => { syncFullscreenButton(); render(); });
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement === workspace) {
+    workspace.classList.remove('fullscreen-fallback');
+    document.body.classList.add('drawing-fullscreen-open');
+  } else if (fullscreenPlaceholder) restoreWorkspace();
+  syncFullscreenButton(); render();
+});
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && workspace.classList.contains('fullscreen-fallback')) toggleFullscreen();
-  if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement?.tagName)) { event.preventDefault(); toggleFullscreen(); }
+  if (event.key.toLowerCase() === 'f' && !event.ctrlKey && !event.metaKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) { event.preventDefault(); toggleFullscreen(); }
 });
 function toast(message) { const node = $('toast'); node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 2400); }
 function render() {
@@ -45,16 +76,26 @@ function render() {
   for (let i = 0; i < PIXELS; i++) { const offset = i * 4, color = state.bitmap[i] ? [18, 19, 20] : [255, 255, 255]; image.data.set([...color, 255], offset); }
   ctx.putImageData(image, 0, 0);
   if (state.cursor !== null) { ctx.strokeStyle = '#df5144'; ctx.lineWidth = .16; ctx.strokeRect(state.cursor % WIDTH + .08, Math.floor(state.cursor / WIDTH) + .08, .84, .84); }
-  const zoom = displayZoom();
-  canvas.style.width = `${WIDTH * zoom}px`;
-  $('studio-zoom-readout').textContent = fullscreenActive() ? `${zoom}× FIT` : `${state.zoom}×`;
+  if (fullscreenActive()) {
+    const { width, height } = canvas.parentElement.getBoundingClientRect();
+    // Rotate the 106×17 buffer into portrait and stretch its hit surface to the full viewport.
+    canvas.style.width = `${height}px`;
+    canvas.style.height = `${width}px`;
+    $('studio-zoom-readout').textContent = 'FULL SCREEN · PORTRAIT';
+  } else {
+    canvas.style.width = `${WIDTH * state.zoom}px`;
+    canvas.style.height = 'auto';
+    $('studio-zoom-readout').textContent = `${state.zoom}×`;
+  }
   $('studio-pixel-count').textContent = `${countInk(state.bitmap).toLocaleString()} INK PIXELS`;
   $('undo-button').disabled = !state.undo.length; $('redo-button').disabled = !state.redo.length;
 }
 function snapshot() { state.undo.push(state.bitmap.slice()); if (state.undo.length > 60) state.undo.shift(); state.redo = []; }
 function invalidateGenerated() { if (state.generated !== null) { state.generated = null; $('generated-value').textContent = 'Draw something, then generate a coordinate.'; $('copy-generated').disabled = true; $('share-generated').disabled = true; $('studio-state').textContent = 'READY TO DRAW'; } }
 function brush(index) { if (state.bitmap[index] === state.drawValue) return; if (state.drawing && !state.saved) { snapshot(); state.saved = true; } state.bitmap[index] = state.drawValue; invalidateGenerated(); render(); }
-function indexAt(event) { const rect = canvas.getBoundingClientRect(), x = Math.max(0, Math.min(WIDTH - 1, Math.floor((event.clientX - rect.left) * WIDTH / rect.width))), y = Math.max(0, Math.min(HEIGHT - 1, Math.floor((event.clientY - rect.top) * HEIGHT / rect.height))); return y * WIDTH + x; }
+function indexAt(event) {
+  return pixelIndexAtClientPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), WIDTH, HEIGHT, fullscreenActive());
+}
 function setTool(tool) { state.tool = tool; for (const [name, id] of [['draw', 'ink-tool'], ['erase', 'erase-tool'], ['pan', 'pan-tool']]) { $(id).classList.toggle('active', name === tool); $(id).setAttribute('aria-pressed', String(name === tool)); } canvas.style.touchAction = tool === 'pan' ? 'pan-x' : 'none'; $('studio-state').textContent = tool === 'pan' ? 'PAN / SCROLL CANVAS' : tool === 'erase' ? 'ERASER ACTIVE' : 'DRAWING ACTIVE'; }
 canvas.addEventListener('pointerdown', (event) => { if (state.tool === 'pan' || (event.pointerType === 'mouse' && event.button !== 0)) return; canvas.setPointerCapture(event.pointerId); state.drawing = true; state.saved = false; const index = indexAt(event); state.cursor = index; state.drawValue = state.tool === 'erase' ? 0 : 1 - state.bitmap[index]; if (state.bitmap[index] !== state.drawValue) brush(index); else render(); });
 canvas.addEventListener('pointermove', (event) => { if (state.drawing) brush(indexAt(event)); });

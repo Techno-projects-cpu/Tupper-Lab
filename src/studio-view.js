@@ -1,0 +1,18 @@
+export function pixelIndexAtClientPoint(clientX, clientY, rect, width, height, portrait = false) {
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(rect?.width) || !Number.isFinite(rect?.height) || rect.width <= 0 || rect.height <= 0 || !Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1) {
+    throw new RangeError('Canvas point and dimensions must be finite and positive.');
+  }
+  let x, y;
+  if (portrait) {
+    // A 90° clockwise presentation maps vertical screen movement to bitmap x,
+    // and horizontal screen movement (right-to-left) to bitmap y.
+    x = Math.floor((clientY - rect.top) * width / rect.height);
+    y = Math.floor((rect.right - clientX) * height / rect.width);
+  } else {
+    x = Math.floor((clientX - rect.left) * width / rect.width);
+    y = Math.floor((clientY - rect.top) * height / rect.height);
+  }
+  x = Math.max(0, Math.min(width - 1, x));
+  y = Math.max(0, Math.min(height - 1, y));
+  return y * width + x;
+}
