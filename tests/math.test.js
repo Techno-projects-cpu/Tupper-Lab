@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WIDTH, HEIGHT, PIXELS, FAMOUS_K, normalizeCoordinate, evaluateTupperFormula, decodeCoordinate, encodeBitmap, binaryGroups, countInk, verifyFormulaBit, coordinateLink, createPng } from '../src/math.js';
+import { WIDTH, HEIGHT, PIXELS, FAMOUS_K, INVERTED_K, normalizeCoordinate, evaluateTupperFormula, decodeCoordinate, encodeBitmap, binaryGroups, countInk, verifyFormulaBit, coordinateLink, createPng } from '../src/math.js';
 
 const blank = () => new Uint8Array(PIXELS);
 function assertRoundTrip(bitmap, label) {
@@ -62,16 +62,20 @@ test('randomized bitmap property: decode(encode(bitmap)) equals all 1,802 source
   }
 });
 
-test('published 543-digit self-referential coordinate is aligned and round-trips', () => {
-  assert.equal(FAMOUS_K.toString().length, 543);
+test('upright 544-digit self-referential coordinate is aligned and round-trips', () => {
+  assert.equal(FAMOUS_K.toString().length, 544);
   assert.equal(FAMOUS_K % 17n, 0n);
+  assert.equal(INVERTED_K.toString().length, 543);
+  assert.equal(INVERTED_K % 17n, 0n);
   const image = decodeCoordinate(FAMOUS_K);
+  const rotatedImage = decodeCoordinate(INVERTED_K);
   assert.ok(countInk(image) > 0);
   assert.equal(encodeBitmap(image), FAMOUS_K);
   assert.equal(binaryGroups(FAMOUS_K).length, WIDTH);
   for (let y = 0; y < HEIGHT; y++) {
     for (let x = 0; x < WIDTH; x++) {
       assert.equal(verifyFormulaBit(FAMOUS_K, x, FAMOUS_K + BigInt(HEIGHT - 1 - y)), image[y * WIDTH + x] === 1, `famous pixel ${x},${y}`);
+      assert.equal(image[y * WIDTH + x], rotatedImage[(HEIGHT - 1 - y) * WIDTH + (WIDTH - 1 - x)], `orientation at ${x},${y}`);
     }
   }
 });
@@ -97,7 +101,7 @@ test('coordinate copy/restore parsing preserves all digits', () => {
   const restored = normalizeCoordinate(text);
   assert.equal(restored, FAMOUS_K);
   assert.equal(normalizeCoordinate(`+${text}`), FAMOUS_K);
-  assert.equal(normalizeCoordinate(text.match(/.{1,3}/g).join(',')), FAMOUS_K);
+  assert.equal(normalizeCoordinate(text.replace(/\B(?=(\d{3})+(?!\d))/g, ',')), FAMOUS_K);
   assert.deepEqual(decodeCoordinate(restored), decodeCoordinate(FAMOUS_K));
 });
 

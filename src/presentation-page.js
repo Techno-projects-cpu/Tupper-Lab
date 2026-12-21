@@ -3,7 +3,7 @@ import { FAMOUS_K, decodeCoordinate } from './math.js';
 const steps = [
   ['THE SELF-REFERENTIAL FORMULA', 'An equation that<br><em>draws itself.</em>', 'One inequality, evaluated across a grid, reveals a bitmap hidden in a very large integer.'],
   ['A FINITE WINDOW', 'Look at the<br><em>106 × 17 field.</em>', 'Every square represents one yes-or-no decision at an integer coordinate. The equation’s infinite plane is not rendered—only this defined window.'],
-  ['THE SELF-REFERENTIAL EXAMPLE', 'The formula is<br><em>in the picture.</em>', 'This published 543-digit coordinate decodes into the famous bitmap of the formula itself. The coordinate is verified and the pixels are evaluated exactly.'],
+  ['THE SELF-REFERENTIAL EXAMPLE', 'The formula is<br><em>in the picture.</em>', 'This verified 544-digit coordinate stores the formula bitmap in the usual x-right, y-up orientation. Every pixel is evaluated exactly.'],
   ['THE COORDINATE', 'One integer called<br><em>k.</em>', 'For a standard aligned bitmap, k is 17 times an integer N. The binary digits of N encode the 1,802 pixel positions.'],
   ['DECODING', 'Shift. Read.<br><em>Mark the pixel.</em>', 'Powers of two shift one selected digit into view. A set bit makes ink; an unset bit leaves that square empty. No pixel gets left behind.'],
   ['MAKE SOMETHING NEW', 'The grid is<br><em>yours to draw.</em>', 'Open Pixel Studio to draw a new bitmap. The underlying canvas remains exactly 106 columns by 17 rows.'],
