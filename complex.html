@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4f0">
+  <meta name="description" content="Explore complex numbers, transformations, and roots of unity in an interactive math lab.">
+  <title>Complex Lab — TupperLabs</title>
+  <link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body class="complex-page">
+  <header class="site-header"><a class="wordmark" href="/" aria-label="TupperLabs home"><span class="wordmark-symbol" aria-hidden="true">T<span>•</span></span><span>TUPPER<span class="wordmark-light">LABS</span></span></a><nav class="site-nav" aria-label="Main navigation"><a href="/explore.html">Explore</a><a href="/studio.html">Studio</a><a class="active" href="/complex.html" aria-current="page">Complex lab</a><a href="/mathematics.html">The math</a><a href="/projects.html">Projects</a></nav><a class="header-link" href="/studio.html">Open studio <span aria-hidden="true">↗</span></a></header>
+  <main class="complex-main">
+    <section class="complex-intro">
+      <p class="eyebrow"><span class="eyebrow-dot"></span> INTERACTIVE MATH / 02</p>
+      <h1>Complex numbers,<br><span>made visible.</span></h1>
+      <p class="complex-lede">A number can point in two directions at once. Explore the complex plane, see multiplication rotate and scale, and find the roots that make unity.</p>
+    </section>
+    <section class="complex-grid" aria-label="Complex number visualizations">
+      <article class="complex-card complex-plane-card">
+        <div class="complex-card-head"><div><p class="card-index">01 / COMPLEX PLANE</p><h2>Move a number.</h2></div><span class="complex-badge">z = a + bi</span></div>
+        <p class="card-description">Drag the point or change its coordinates. See its magnitude and angle update in real time.</p>
+        <div class="plane-shell"><canvas id="complex-plane" aria-label="Interactive complex plane. Drag the point to change the complex number."></canvas><div class="plane-axis-label plane-real">REAL</div><div class="plane-axis-label plane-imag">IMAGINARY</div></div>
+        <div class="plane-controls">
+          <label>REAL <input id="real-input" type="number" value="1.4" step="0.1" min="-4" max="4"></label>
+          <label>IMAGINARY <input id="imag-input" type="number" value="1.8" step="0.1" min="-4" max="4"></label>
+        </div>
+        <div class="readout-row"><div><span>MAGNITUDE |z|</span><strong id="magnitude-readout">—</strong></div><div><span>ARGUMENT arg(z)</span><strong id="argument-readout">—</strong></div></div>
+      </article>
+      <article class="complex-card transform-card">
+        <div class="complex-card-head"><div><p class="card-index">02 / TRANSFORMATION</p><h2>Multiply. Transform.</h2></div><span class="complex-badge">z × w</span></div>
+        <p class="card-description">Multiplying complex numbers combines their scales and adds their angles. Adjust the multiplier.</p>
+        <div class="transform-controls"><label>FACTOR REAL <input id="factor-real" type="range" min="-2" max="2" step="0.1" value="0.6"></label><label>FACTOR IMAGINARY <input id="factor-imag" type="range" min="-2" max="2" step="0.1" value="0.8"></label></div>
+        <div class="transform-legend"><span><i class="legend-dot original"></i> z</span><span><i class="legend-dot result"></i> z × w</span></div>
+        <div class="plane-shell transform-shell"><canvas id="transform-plane" aria-label="Complex plane comparing the original number and its product with a multiplier."></canvas></div>
+        <div class="transform-equation"><span id="product-equation">(1.4 + 1.8i) × (0.6 + 0.8i)</span><strong id="product-result">= —</strong></div>
+      </article>
+      <article class="complex-card roots-card">
+        <div class="complex-card-head"><div><p class="card-index">03 / ROOTS OF UNITY</p><h2>One, many ways.</h2></div><span class="complex-badge">zⁿ = 1</span></div>
+        <p class="card-description">The nth roots of unity are evenly spaced around a circle. Choose a power and watch the symmetry appear.</p>
+        <div class="roots-layout"><div class="roots-visual"><canvas id="roots-plane" aria-label="Visualization of roots of unity on the unit circle."></canvas></div><div class="roots-options"><span>NUMBER OF ROOTS</span><div class="root-buttons" role="group" aria-label="Number of roots"><button type="button" data-roots="3" aria-pressed="false">3</button><button type="button" data-roots="4" aria-pressed="false">4</button><button type="button" data-roots="5" class="selected" aria-pressed="true">5</button><button type="button" data-roots="8" aria-pressed="false">8</button><button type="button" data-roots="12" aria-pressed="false">12</button></div><p id="roots-caption">5 points · 72° apart</p></div></div>
+      </article>
+      <article class="complex-card fractal-card">
+        <div class="complex-card-head"><div><p class="card-index">04 / FRACTAL EXPLORER</p><h2>One boundary. Two worlds.</h2></div><span class="complex-badge">z → z² + c</span></div>
+        <p class="card-description">The Mandelbrot set maps which values stay bounded. Click anywhere to choose c, then see the matching Julia set redraw.</p>
+        <div class="fractal-grid">
+          <div class="fractal-panel"><div class="fractal-heading"><span>MANDELBROT SET</span><span>CLICK TO PICK c</span></div><canvas id="mandelbrot-canvas" aria-label="Interactive Mandelbrot set; click to select a complex c value for the Julia set."></canvas></div>
+          <div class="fractal-panel"><div class="fractal-heading"><span>JULIA SET</span><span id="julia-c-readout">c = −0.72 + 0.18i</span></div><canvas id="julia-canvas" aria-label="Julia set associated with the selected complex parameter c."></canvas></div>
+        </div>
+        <div class="fractal-controls"><label for="fractal-iterations">ITERATIONS <output id="iteration-readout" for="fractal-iterations">64</output></label><input id="fractal-iterations" type="range" min="24" max="112" step="8" value="64"><span>More iterations reveal finer edges; drag the slider to refine both sets.</span></div>
+      </article>
+      <article class="complex-card mapping-card">
+        <div class="complex-card-head"><div><p class="card-index">05 / FUNCTION MAPPING</p><h2>One turn becomes many.</h2></div><span class="complex-badge">zⁿ on |z| = 1</span></div>
+        <p class="card-description">On the unit circle, raising a complex number to the nth power multiplies its angle by n. Move θ and watch the image point race around its circle.</p>
+        <div class="mapping-visual"><canvas id="power-map" aria-label="Visualization of the complex power map z to the n, comparing an input point on one unit circle with its output on another."></canvas></div>
+        <div class="mapping-controls">
+          <label>POWER n <input id="power-degree" type="range" min="2" max="7" step="1" value="4"><output id="power-degree-readout">4</output></label>
+          <label>INPUT ANGLE θ <input id="power-phase" type="range" min="0" max="360" step="1" value="48"><output id="power-phase-readout">48°</output></label>
+        </div>
+        <p class="mapping-equation" id="power-equation" aria-live="polite">θ = 48° &nbsp;→&nbsp; 4θ = 192°</p>
+      </article>
+    </section>
+    <footer class="complex-footer"><span>BUILT FOR CURIOSITY.</span><span>Complex numbers are real math. Just with more room to move.</span></footer>
+  </main>
+  <script type="module" src="src/complex-page.js"></script>
+</body>
+</html>
