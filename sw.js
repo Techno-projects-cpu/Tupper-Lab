@@ -1,7 +1,7 @@
-const CACHE_NAME = 'tupperlabs-static-v7';
+const CACHE_NAME = 'tupperlabs-static-v10';
 const APP_FILES = [
   '/', '/index.html', '/explore.html', '/studio.html', '/mathematics.html', '/projects.html', '/presentation.html',
-  '/styles.css', '/styles-theme.css', '/src/site.js', '/src/explorer.js', '/src/studio-page.js',
+  '/styles.css?v=10', '/assets/lucide-icons.svg', '/assets/LUCIDE-LICENSE.txt', '/fonts/geist-sans-variable.woff2', '/fonts/geist-mono-variable.woff2', '/fonts/geist-pixel-square.woff2', '/fonts/OFL.txt', '/src/site.js', '/src/landing.js', '/src/explorer.js', '/src/studio-page.js',
   '/src/presentation-page.js', '/src/math.js', '/favicon.svg', '/sw.js'
 ];
 
