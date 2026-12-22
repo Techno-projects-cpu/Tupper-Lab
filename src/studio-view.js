@@ -1,3 +1,13 @@
+export function fitRotatedBitmapScale(viewportWidth, viewportHeight, bitmapWidth, bitmapHeight) {
+  if (![viewportWidth, viewportHeight].every(Number.isFinite) || viewportWidth <= 0 || viewportHeight <= 0 ||
+      !Number.isSafeInteger(bitmapWidth) || bitmapWidth < 1 || !Number.isSafeInteger(bitmapHeight) || bitmapHeight < 1) {
+    throw new RangeError('Viewport and bitmap dimensions must be finite and positive.');
+  }
+  // The rotated bitmap bounds are bitmapHeight × bitmapWidth. Use one scale
+  // for both axes so each source pixel remains square on screen.
+  return Math.min(viewportWidth / bitmapHeight, viewportHeight / bitmapWidth);
+}
+
 export function pixelIndexAtClientPoint(clientX, clientY, rect, width, height, portrait = false) {
   if (!Number.isFinite(clientX) || !Number.isFinite(clientY) || !Number.isFinite(rect?.width) || !Number.isFinite(rect?.height) || rect.width <= 0 || rect.height <= 0 || !Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1) {
     throw new RangeError('Canvas point and dimensions must be finite and positive.');

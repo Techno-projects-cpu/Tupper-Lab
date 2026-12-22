@@ -1,5 +1,5 @@
 import './site.js';
-import { pixelIndexAtClientPoint } from './studio-view.js';
+import { fitRotatedBitmapScale, pixelIndexAtClientPoint } from './studio-view.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
 const initialZoom = matchMedia('(max-width: 700px)').matches ? 2 : 5.5;
@@ -78,10 +78,11 @@ function render() {
   if (state.cursor !== null) { ctx.strokeStyle = '#df5144'; ctx.lineWidth = .16; ctx.strokeRect(state.cursor % WIDTH + .08, Math.floor(state.cursor / WIDTH) + .08, .84, .84); }
   if (fullscreenActive()) {
     const { width, height } = canvas.parentElement.getBoundingClientRect();
-    // Rotate the 106×17 buffer into portrait and stretch its hit surface to the full viewport.
-    canvas.style.width = `${height}px`;
-    canvas.style.height = `${width}px`;
-    $('studio-zoom-readout').textContent = 'FULL SCREEN · PORTRAIT';
+    // Rotate the 106×17 bitmap into portrait, preserving square source pixels.
+    const scale = fitRotatedBitmapScale(width, height, WIDTH, HEIGHT);
+    canvas.style.width = `${WIDTH * scale}px`;
+    canvas.style.height = `${HEIGHT * scale}px`;
+    $('studio-zoom-readout').textContent = 'FULL SCREEN · 1:1 PIXELS';
   } else {
     canvas.style.width = `${WIDTH * state.zoom}px`;
     canvas.style.height = 'auto';
