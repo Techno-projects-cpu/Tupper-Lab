@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitRotatedBitmapScale, pixelIndexAtClientPoint } from '../src/studio-view.js';
+import { fitRotatedBitmapScale, pixelIndexAtClientPoint, rasterizeLineIndices } from '../src/studio-view.js';
 
 const width = 106, height = 17;
 const horizontal = { left: 10, top: 20, width: 424, height: 68, right: 434, bottom: 88 };
@@ -20,6 +20,25 @@ test('rotated fullscreen fit preserves square pixels and the bitmap aspect ratio
 
 test('fullscreen fitting rejects invalid dimensions', () => {
   assert.throws(() => fitRotatedBitmapScale(0, 640, width, height), /finite and positive/);
+});
+
+test('interpolated drawing strokes connect distant pointer samples without gaps', () => {
+  const start = 2 * width + 3;
+  const end = 10 * width + 18;
+  const line = rasterizeLineIndices(start, end, width, height);
+  assert.equal(line[0], start);
+  assert.equal(line.at(-1), end);
+  assert.equal(line.length, 16);
+  for (let i = 1; i < line.length; i++) {
+    const previousX = line[i - 1] % width, previousY = Math.floor(line[i - 1] / width);
+    const currentX = line[i] % width, currentY = Math.floor(line[i] / width);
+    assert.ok(Math.abs(currentX - previousX) <= 1);
+    assert.ok(Math.abs(currentY - previousY) <= 1);
+  }
+});
+
+test('stroke interpolation rejects indices outside the bitmap', () => {
+  assert.throws(() => rasterizeLineIndices(0, width * height, width, height), /valid bitmap indices/);
 });
 
 test('normal studio input maps corners to the expected bitmap corners', () => {

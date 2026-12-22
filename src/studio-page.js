@@ -1,5 +1,5 @@
 import './site.js';
-import { fitRotatedBitmapScale, pixelIndexAtClientPoint } from './studio-view.js';
+import { fitRotatedBitmapScale, pixelIndexAtClientPoint, rasterizeLineIndices } from './studio-view.js';
 import { WIDTH, HEIGHT, PIXELS, encodeBitmap, decodeCoordinate, countInk, downloadBitmapPng, coordinateLink } from './math.js';
 const $ = (id) => document.getElementById(id);
 const initialZoom = matchMedia('(max-width: 700px)').matches ? 2 : 5.5;
@@ -8,6 +8,7 @@ const canvas = $('studio-canvas');
 const workspace = $('drawing-workspace');
 const fullscreenButton = $('fullscreen-studio');
 let fullscreenPlaceholder = null;
+let lastStrokeIndex = null;
 function fullscreenActive() { return document.fullscreenElement === workspace || workspace.classList.contains('fullscreen-fallback'); }
 function syncFullscreenButton() {
   const active = fullscreenActive();
@@ -93,14 +94,30 @@ function render() {
 }
 function snapshot() { state.undo.push(state.bitmap.slice()); if (state.undo.length > 60) state.undo.shift(); state.redo = []; }
 function invalidateGenerated() { if (state.generated !== null) { state.generated = null; $('generated-value').textContent = 'Draw something, then generate a coordinate.'; $('copy-generated').disabled = true; $('share-generated').disabled = true; $('studio-state').textContent = 'READY TO DRAW'; } }
-function brush(index) { if (state.bitmap[index] === state.drawValue) return; if (state.drawing && !state.saved) { snapshot(); state.saved = true; } state.bitmap[index] = state.drawValue; invalidateGenerated(); render(); }
+function paintPixel(index) {
+  if (state.bitmap[index] === state.drawValue) return false;
+  if (state.drawing && !state.saved) { snapshot(); state.saved = true; }
+  state.bitmap[index] = state.drawValue;
+  invalidateGenerated();
+  return true;
+}
+function brush(index) { if (paintPixel(index)) render(); }
 function indexAt(event) {
   return pixelIndexAtClientPoint(event.clientX, event.clientY, canvas.getBoundingClientRect(), WIDTH, HEIGHT, fullscreenActive());
 }
+function drawStrokeTo(index) {
+  const points = rasterizeLineIndices(lastStrokeIndex ?? index, index, WIDTH, HEIGHT);
+  let changed = false;
+  for (const point of points) changed = paintPixel(point) || changed;
+  const cursorMoved = state.cursor !== index;
+  state.cursor = index;
+  lastStrokeIndex = index;
+  if (changed || cursorMoved) render();
+}
 function setTool(tool) { state.tool = tool; for (const [name, id] of [['draw', 'ink-tool'], ['erase', 'erase-tool'], ['pan', 'pan-tool']]) { $(id).classList.toggle('active', name === tool); $(id).setAttribute('aria-pressed', String(name === tool)); } canvas.style.touchAction = tool === 'pan' ? 'pan-x' : 'none'; $('studio-state').textContent = tool === 'pan' ? 'PAN / SCROLL CANVAS' : tool === 'erase' ? 'ERASER ACTIVE' : 'DRAWING ACTIVE'; }
-canvas.addEventListener('pointerdown', (event) => { if (state.tool === 'pan' || (event.pointerType === 'mouse' && event.button !== 0)) return; canvas.setPointerCapture(event.pointerId); state.drawing = true; state.saved = false; const index = indexAt(event); state.cursor = index; state.drawValue = state.tool === 'erase' ? 0 : 1 - state.bitmap[index]; if (state.bitmap[index] !== state.drawValue) brush(index); else render(); });
-canvas.addEventListener('pointermove', (event) => { if (state.drawing) brush(indexAt(event)); });
-function stopDrawing() { state.drawing = false; state.saved = false; }
+canvas.addEventListener('pointerdown', (event) => { if (state.tool === 'pan' || (event.pointerType === 'mouse' && event.button !== 0)) return; canvas.setPointerCapture(event.pointerId); state.drawing = true; state.saved = false; const index = indexAt(event); state.cursor = index; lastStrokeIndex = index; state.drawValue = state.tool === 'erase' ? 0 : 1 - state.bitmap[index]; if (state.bitmap[index] !== state.drawValue) brush(index); else render(); });
+canvas.addEventListener('pointermove', (event) => { if (state.drawing) drawStrokeTo(indexAt(event)); });
+function stopDrawing() { state.drawing = false; state.saved = false; lastStrokeIndex = null; }
 canvas.addEventListener('pointerup', stopDrawing); canvas.addEventListener('pointercancel', stopDrawing); canvas.addEventListener('lostpointercapture', stopDrawing);
 canvas.addEventListener('keydown', (event) => { let row = state.cursor === null ? 8 : Math.floor(state.cursor / WIDTH), col = state.cursor === null ? 53 : state.cursor % WIDTH; if (event.key === 'ArrowLeft') col = Math.max(0, col - 1); else if (event.key === 'ArrowRight') col = Math.min(WIDTH - 1, col + 1); else if (event.key === 'ArrowUp') row = Math.max(0, row - 1); else if (event.key === 'ArrowDown') row = Math.min(HEIGHT - 1, row + 1); else if (event.key === 'Home') [row, col] = [0, 0]; else if (event.key === 'End') [row, col] = [HEIGHT - 1, WIDTH - 1]; else if (event.key === 'Enter' || event.key === ' ') { const index = state.cursor ?? row * WIDTH + col; state.cursor = index; state.drawValue = state.tool === 'erase' ? 0 : 1; if (state.bitmap[index] !== state.drawValue) { snapshot(); brush(index); } else render(); event.preventDefault(); return; } else return; event.preventDefault(); state.cursor = row * WIDTH + col; render(); });
 $('ink-tool').addEventListener('click', () => setTool('draw')); $('erase-tool').addEventListener('click', () => setTool('erase')); $('pan-tool').addEventListener('click', () => setTool('pan'));

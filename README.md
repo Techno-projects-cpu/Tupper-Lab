@@ -20,7 +20,7 @@ Deploy the repository root as a static site on Vercel (no build command and no o
 ## Features
 
 - **Explore the graph** (`/explore`): opens at `k = 0`, the origin window `(x, y) = (0, 0)`, and plots the 106 × 17 integer lattice slice. Enter another coordinate to inspect that slice; click or keyboard-navigate pixels to inspect their bits. Includes zoom, coordinate copy, light-theme PNG export, and grouped binary digits for aligned coordinates.
-- **Pixel Studio** (`/studio`): draw/erase by pointer, touch, or keyboard; zoom, full-screen canvas mode (`F` / `Esc`), clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
+- **Pixel Studio** (`/studio`): draw/erase by pointer, touch, or keyboard with interpolated continuous strokes; zoom, full-screen canvas mode (`F` / `Esc`), clear/fill/invert, undo/redo/reset, exact `BigInt` coordinate generation, pixel-by-pixel round-trip verification, PNG export, and native share / copy-link fallback. Editing after generating a coordinate clears the stale result.
 - **Complex Lab** (`/complex`): interactive complex plane, magnitude/argument, multiplication transforms, roots of unity, linked Mandelbrot/Julia fractals, and the unit-circle power map `z → zⁿ`. Runs locally in canvas with no math API or external plotting dependency.
 - **Landing page** (`/`): a short welcome with only the two main actions, Draw and Explore the graph.
 - **Quick jump:** press `Ctrl/⌘ K` or use the header control to search and jump to any lab page. Search is local to the page and is not stored.
