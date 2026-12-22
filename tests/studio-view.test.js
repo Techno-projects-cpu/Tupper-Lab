@@ -1,10 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pixelIndexAtClientPoint } from '../src/studio-view.js';
+import { fitRotatedBitmapScale, pixelIndexAtClientPoint } from '../src/studio-view.js';
 
 const width = 106, height = 17;
 const horizontal = { left: 10, top: 20, width: 424, height: 68, right: 434, bottom: 88 };
 const portrait = { left: 100, top: 50, width: 68, height: 424, right: 168, bottom: 474 };
+
+test('rotated fullscreen fit preserves square pixels and the bitmap aspect ratio', () => {
+  for (const [viewportWidth, viewportHeight] of [[800, 1000], [1200, 700]]) {
+    const scale = fitRotatedBitmapScale(viewportWidth, viewportHeight, width, height);
+    const visibleWidth = height * scale;
+    const visibleHeight = width * scale;
+    assert.ok(visibleWidth <= viewportWidth + 1e-9);
+    assert.ok(visibleHeight <= viewportHeight + 1e-9);
+    assert.ok(Math.abs((width * scale) / width - (height * scale) / height) < 1e-12);
+    assert.equal(visibleHeight / visibleWidth, width / height);
+  }
+});
+
+test('fullscreen fitting rejects invalid dimensions', () => {
+  assert.throws(() => fitRotatedBitmapScale(0, 640, width, height), /finite and positive/);
+});
 
 test('normal studio input maps corners to the expected bitmap corners', () => {
   assert.equal(pixelIndexAtClientPoint(12, 22, horizontal, width, height), 0);
